@@ -388,9 +388,11 @@ class Renderer:
         completed = [cue for cue in active_cues if cue.complete]
         for cue in completed:
             if cue.video_data:
+                self.release_video_textures(cue.video_data)
                 cue.video_data.release()
             
             if cue.alpha_video_data:
+                self.release_video_textures(cue.alpha_video_data)
                 cue.alpha_video_data.release()
 
         active_cues[:] = [
@@ -1104,9 +1106,14 @@ class Renderer:
         fragment_shader = self.load_shader_source(f"{source_shader_name}.fs.glsl")
 
         shader_hash = hash(vertex_shader + fragment_shader)
-        if self.SHADERS.get(shader_name):
-            if self.SHADERS[shader_name].hash == shader_hash:
+        existing_shader = self.SHADERS.get(shader_name)
+        if existing_shader:
+            if existing_shader.hash == shader_hash:
                 return
+            try:
+                glDeleteProgram(existing_shader.shader)
+            except Exception as exc:
+                print(f"[Renderer] Error deleting shader program '{shader_name}': {exc}")
 
         shader = compileProgram(
             compileShader(vertex_shader, GL_VERTEX_SHADER),
@@ -1235,6 +1242,26 @@ class Renderer:
 
         return tex
 
+    @staticmethod
+    def release_video_textures(video_data: VideoData):
+        texture_map = getattr(video_data, "textures", None) or {}
+        texture_ids = [
+            texture_id
+            for key, texture_id in texture_map.items()
+            if key != "filter" and texture_id
+        ]
+        if not texture_ids:
+            video_data.textures = {}
+            return
+
+        try:
+            glBindTexture(GL_TEXTURE_2D, 0)
+            glDeleteTextures(texture_ids)
+        except Exception as exc:
+            print(f"[Renderer] Error deleting textures for {video_data.source_path}: {exc}")
+        finally:
+            video_data.textures = {}
+
     def setup_dmx_lookup_texture(self):
         if self.dmx_lookup_texture:
             return
@@ -1317,6 +1344,8 @@ class Renderer:
         return image
 
     def create_textures(self, video_data: VideoData):
+        if video_data.textures:
+            self.release_video_textures(video_data)
 
         textures = {}
         textures["filter"] = None  # A cache for the texture's filtering mode (ie: GL_LINEAR or GL_NEAREST).

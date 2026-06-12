@@ -92,7 +92,14 @@ class VideoData:
         self.source_path = ""
         self.video_stream = None
         self.gen = None
+        self.width = 0
+        self.height = 0
+        self.textures = {}
+        self.frame_pix_format = None
+        self.colour_space = VideoFrameColourSpace.RGB
+        self.still = False
         self.current_frame = None
+        self.seek_start_seconds = 0.0
         self.status = VideoStatus.EMPTY
         self.hdr_still = False
         self.hdr_half_still = False

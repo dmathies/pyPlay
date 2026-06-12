@@ -7,7 +7,7 @@
     "date": "2026-03-02T00:00:00+01:00",
     "audioLatency": 100,
     "audioOutputDriver": 0,
-    "audioOutputDevice": "0: Realtek HD Audio 2nd output (Re (2 channels) (Wave)",
+    "audioOutputDevice": "0: Speakers (Realtek(R) Audio) (2 channels) (Wave)",
     "oscNIC": "192.168.0.69",
     "oscRXPort": 8000,
     "oscTXPort": 9000,
@@ -18,7 +18,7 @@
     "remoteNodes": [
       {
         "name": "Video2",
-        "address": "192.168.0.14"
+        "address": "192.168.0.69"
       }
     ],
     "mscRXPort": 6004,
@@ -91,7 +91,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 1,
+      "dmxAddress": "",
       "qid": -10001.1,
       "colour": {
         "r": 0,
@@ -136,7 +136,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 5,
+      "dmxAddress": "",
       "qid": 1002,
       "colour": {
         "r": 0,
@@ -181,7 +181,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 9,
+      "dmxAddress": "",
       "qid": 1002.1,
       "colour": {
         "r": 0,
@@ -226,7 +226,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 13,
+      "dmxAddress": "",
       "qid": 1003,
       "colour": {
         "r": 0,
@@ -271,7 +271,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 17,
+      "dmxAddress": "",
       "qid": 1004,
       "colour": {
         "r": 0,
@@ -316,7 +316,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 21,
+      "dmxAddress": "",
       "qid": 1005,
       "colour": {
         "r": 0,
@@ -335,7 +335,74 @@
     },
     {
       "$type": "VideoCue",
-      "path": "Media/Factory/rgba.pyp",
+      "path": "Media/Black.png",
+      "shader": "default",
+      "zIndex": 100,
+      "alphaPath": "",
+      "alphaMode": 0,
+      "startTime": "00:00:00",
+      "duration": "00:00:00",
+      "stompsOthers": true,
+      "dimmer": 1,
+      "volume": 1,
+      "fadeIn": 1,
+      "fadeOut": 1,
+      "fadeType": 1,
+      "brightness": 1,
+      "contrast": 1,
+      "gamma": 1,
+      "scale": 1,
+      "rotation": 0,
+      "offset": {
+        "X": 0,
+        "Y": 0
+      },
+      "playbackDuration": "00:00:03",
+      "xPos": 0,
+      "yPos": 0,
+      "shaderParameters": [],
+      "dmxAddress": "",
+      "qid": 1006,
+      "colour": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 1
+      },
+      "name": "Black",
+      "description": "",
+      "trigger": 0,
+      "enabled": true,
+      "delay": "00:00:00",
+      "loopMode": 0,
+      "loopCount": 0,
+      "remoteNode": "Video2"
+    },
+    {
+      "$type": "StopCue",
+      "stopQid": 1006,
+      "stopMode": 0,
+      "fadeOutTime": 0,
+      "fadeType": 1,
+      "qid": 1007,
+      "colour": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 1
+      },
+      "name": "Stop",
+      "description": "",
+      "trigger": 0,
+      "enabled": true,
+      "delay": "00:00:00",
+      "loopMode": 0,
+      "loopCount": 1,
+      "remoteNode": ""
+    },
+    {
+      "$type": "VideoCue",
+      "path": "Media/Office.png",
       "shader": "default_additive_holdout",
       "zIndex": 15,
       "alphaPath": "",
@@ -359,9 +426,9 @@
       },
       "playbackDuration": "00:00:00",
       "xPos": 0,
-      "yPos": 0,
+      "yPos": -0.02,
       "shaderParameters": [],
-      "dmxAddress": 25,
+      "dmxAddress": "",
       "qid": 1007.1,
       "colour": {
         "r": 0,
@@ -380,7 +447,7 @@
     },
     {
       "$type": "StopCue",
-      "stopQid": 0,
+      "stopQid": 1007.1,
       "stopMode": 1,
       "fadeOutTime": 1,
       "fadeType": 1,
@@ -440,7 +507,11 @@
         },
         {
           "name": "bloomStrength",
-          "value": 0
+          "value": 0.5
+        },
+        {
+          "name": "midLift",
+          "value": 0.6
         }
       ],
       "fadeTime": 1,
@@ -455,51 +526,6 @@
       },
       "name": "Post ToneMap",
       "description": "Adjust global tone mapping",
-      "trigger": 0,
-      "enabled": true,
-      "delay": "00:00:00",
-      "loopMode": 0,
-      "loopCount": 0,
-      "remoteNode": "Video2"
-    },
-    {
-      "$type": "VideoCue",
-      "path": "Media/Black.png",
-      "shader": "default",
-      "zIndex": 100,
-      "alphaPath": "",
-      "alphaMode": 0,
-      "startTime": "00:00:00",
-      "duration": "00:00:00",
-      "stompsOthers": true,
-      "dimmer": 1,
-      "volume": 1,
-      "fadeIn": 1,
-      "fadeOut": 1,
-      "fadeType": 1,
-      "brightness": 1,
-      "contrast": 1,
-      "gamma": 1,
-      "scale": 1,
-      "rotation": 0,
-      "offset": {
-        "X": 0,
-        "Y": 0
-      },
-      "playbackDuration": "00:00:03",
-      "xPos": 0,
-      "yPos": 0,
-      "shaderParameters": [],
-      "dmxAddress": 29,
-      "qid": 1101,
-      "colour": {
-        "r": 0,
-        "g": 0,
-        "b": 0,
-        "a": 1
-      },
-      "name": "Black",
-      "description": "",
       "trigger": 0,
       "enabled": true,
       "delay": "00:00:00",
@@ -535,7 +561,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 1,
+      "dmxAddress": "",
       "qid": 1102,
       "colour": {
         "r": 0,
@@ -580,7 +606,7 @@
       "xPos": 0,
       "yPos": -0.15,
       "shaderParameters": [],
-      "dmxAddress": 0,
+      "dmxAddress": "",
       "qid": 1102.1,
       "colour": {
         "r": 0,
@@ -634,7 +660,7 @@
           "value": 255
         }
       ],
-      "dmxAddress": 0,
+      "dmxAddress": "",
       "qid": 1103,
       "colour": {
         "r": 0,
@@ -712,7 +738,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 141,
+      "dmxAddress": "",
       "qid": 1104,
       "colour": {
         "r": 0,
@@ -762,7 +788,7 @@
           "value": 0.2
         }
       ],
-      "dmxAddress": 0,
+      "dmxAddress": "",
       "qid": 1105,
       "colour": {
         "r": 0,
@@ -807,7 +833,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 1,
+      "dmxAddress": "",
       "qid": 1200,
       "colour": {
         "r": 0,
@@ -852,7 +878,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 1,
+      "dmxAddress": "",
       "qid": 1201,
       "colour": {
         "r": 0,
@@ -897,7 +923,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 1,
+      "dmxAddress": "",
       "qid": 1202,
       "colour": {
         "r": 0,
@@ -942,7 +968,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 1,
+      "dmxAddress": "",
       "qid": 1203,
       "colour": {
         "r": 0,
@@ -987,7 +1013,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 1,
+      "dmxAddress": "",
       "qid": 1204,
       "colour": {
         "r": 0,
@@ -1032,7 +1058,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 1,
+      "dmxAddress": "",
       "qid": 1205,
       "colour": {
         "r": 0,
@@ -1077,7 +1103,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 1,
+      "dmxAddress": "",
       "qid": 1205.1,
       "colour": {
         "r": 0,
@@ -1122,7 +1148,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 1,
+      "dmxAddress": "",
       "qid": 1206,
       "colour": {
         "r": 0,
@@ -1167,7 +1193,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 1,
+      "dmxAddress": "",
       "qid": 1207,
       "colour": {
         "r": 0,
@@ -1212,7 +1238,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 1,
+      "dmxAddress": "",
       "qid": 1208,
       "colour": {
         "r": 0,
@@ -1257,7 +1283,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 5,
+      "dmxAddress": "",
       "qid": 1209,
       "colour": {
         "r": 0,
@@ -1302,7 +1328,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 9,
+      "dmxAddress": "",
       "qid": 1210,
       "colour": {
         "r": 0,
@@ -1347,7 +1373,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 13,
+      "dmxAddress": "",
       "qid": 1211,
       "colour": {
         "r": 0,
@@ -1392,7 +1418,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 17,
+      "dmxAddress": "",
       "qid": 1212,
       "colour": {
         "r": 0,
@@ -1437,7 +1463,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 21,
+      "dmxAddress": "",
       "qid": 1213,
       "colour": {
         "r": 0,
@@ -1482,7 +1508,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 25,
+      "dmxAddress": "",
       "qid": 1213.1,
       "colour": {
         "r": 0,
@@ -1527,7 +1553,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 29,
+      "dmxAddress": "",
       "qid": 1214,
       "colour": {
         "r": 0,
@@ -1572,7 +1598,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 33,
+      "dmxAddress": "",
       "qid": 1220,
       "colour": {
         "r": 0,
@@ -1617,7 +1643,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 1,
+      "dmxAddress": "",
       "qid": 1308,
       "colour": {
         "r": 0,
@@ -1662,7 +1688,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 5,
+      "dmxAddress": "",
       "qid": 1309,
       "colour": {
         "r": 0,
@@ -1707,7 +1733,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 17,
+      "dmxAddress": "",
       "qid": 1311,
       "colour": {
         "r": 0,
@@ -1752,7 +1778,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 21,
+      "dmxAddress": "",
       "qid": 1312,
       "colour": {
         "r": 0,
@@ -1797,7 +1823,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 25,
+      "dmxAddress": "",
       "qid": 1313,
       "colour": {
         "r": 0,
@@ -1842,7 +1868,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 29,
+      "dmxAddress": "",
       "qid": 1314,
       "colour": {
         "r": 0,
@@ -1887,7 +1913,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 33,
+      "dmxAddress": "",
       "qid": 1315,
       "colour": {
         "r": 0,
@@ -1932,7 +1958,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 37,
+      "dmxAddress": "",
       "qid": 1316,
       "colour": {
         "r": 0,
@@ -1977,7 +2003,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 41,
+      "dmxAddress": "",
       "qid": 1320,
       "colour": {
         "r": 0,
@@ -2022,7 +2048,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 1,
+      "dmxAddress": "",
       "qid": 1320.001,
       "colour": {
         "r": 0,
@@ -2067,7 +2093,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 5,
+      "dmxAddress": "",
       "qid": 1312.001,
       "colour": {
         "r": 0,
@@ -2112,7 +2138,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 9,
+      "dmxAddress": "",
       "qid": 1313,
       "colour": {
         "r": 0,
@@ -2157,7 +2183,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 13,
+      "dmxAddress": "",
       "qid": 1314,
       "colour": {
         "r": 0,
@@ -2202,7 +2228,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 17,
+      "dmxAddress": "",
       "qid": 1315,
       "colour": {
         "r": 0,
@@ -2247,7 +2273,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 21,
+      "dmxAddress": "",
       "qid": 1316,
       "colour": {
         "r": 0,
@@ -2292,7 +2318,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 25,
+      "dmxAddress": "",
       "qid": 1317,
       "colour": {
         "r": 0,
@@ -2337,7 +2363,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 29,
+      "dmxAddress": "",
       "qid": 1318,
       "colour": {
         "r": 0,
@@ -2382,7 +2408,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 33,
+      "dmxAddress": "",
       "qid": 1320,
       "colour": {
         "r": 0,
@@ -2427,7 +2453,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 37,
+      "dmxAddress": "",
       "qid": 1325,
       "colour": {
         "r": 0,
@@ -2472,7 +2498,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 41,
+      "dmxAddress": "",
       "qid": 1326,
       "colour": {
         "r": 0,
@@ -2517,7 +2543,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 45,
+      "dmxAddress": "",
       "qid": 1327,
       "colour": {
         "r": 0,
@@ -2562,7 +2588,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 49,
+      "dmxAddress": "",
       "qid": 1328,
       "colour": {
         "r": 0,
@@ -2607,7 +2633,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 57,
+      "dmxAddress": "",
       "qid": 1400,
       "colour": {
         "r": 0,
@@ -2657,7 +2683,7 @@
           "value": 0
         }
       ],
-      "dmxAddress": 57,
+      "dmxAddress": "",
       "qid": 1400.1,
       "colour": {
         "r": 0,
@@ -2724,7 +2750,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 5,
+      "dmxAddress": "",
       "qid": 1401,
       "colour": {
         "r": 0,
@@ -2769,7 +2795,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 9,
+      "dmxAddress": "",
       "qid": 1402,
       "colour": {
         "r": 0,
@@ -2814,7 +2840,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 13,
+      "dmxAddress": "",
       "qid": 1403,
       "colour": {
         "r": 0,
@@ -2859,7 +2885,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 17,
+      "dmxAddress": "",
       "qid": 1404,
       "colour": {
         "r": 0,
@@ -2904,7 +2930,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 21,
+      "dmxAddress": "",
       "qid": 1405,
       "colour": {
         "r": 0,
@@ -2949,7 +2975,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 25,
+      "dmxAddress": "",
       "qid": 1406,
       "colour": {
         "r": 0,
@@ -2994,7 +3020,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 29,
+      "dmxAddress": "",
       "qid": 1407,
       "colour": {
         "r": 0,
@@ -3039,7 +3065,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 33,
+      "dmxAddress": "",
       "qid": 1408,
       "colour": {
         "r": 0,
@@ -3084,7 +3110,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 37,
+      "dmxAddress": "",
       "qid": 1409,
       "colour": {
         "r": 0,
@@ -3129,7 +3155,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 41,
+      "dmxAddress": "",
       "qid": 1410,
       "colour": {
         "r": 0,
@@ -3174,7 +3200,7 @@
       "xPos": 0,
       "yPos": 0,
       "shaderParameters": [],
-      "dmxAddress": 45,
+      "dmxAddress": "",
       "qid": 1411,
       "colour": {
         "r": 0,
@@ -3224,7 +3250,7 @@
           "value": 0
         }
       ],
-      "dmxAddress": 49,
+      "dmxAddress": "",
       "qid": 1412,
       "colour": {
         "r": 0,
@@ -3274,7 +3300,7 @@
           "value": 0
         }
       ],
-      "dmxAddress": 53,
+      "dmxAddress": "",
       "qid": 1413,
       "colour": {
         "r": 0,
@@ -3324,7 +3350,7 @@
           "value": 0
         }
       ],
-      "dmxAddress": 53,
+      "dmxAddress": "",
       "qid": 1414,
       "colour": {
         "r": 0,
