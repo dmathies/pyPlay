@@ -1,24 +1,35 @@
-import pygame
 import ArtNet
 import os
 import time
 import threading
 import numpy as np
 from ArtNet.client import ArtNetClient
-from ArtNet.helper import serialize_device_info, deserialize_device_info
-from yaml import dump as yaml_dump
-from yaml import safe_load
+from dmx_storage import (
+    DEFAULT_ARTNET_CONFIG,
+    load_artnet_config,
+    load_device_info,
+    save_artnet_config,
+    save_device_info,
+)
 from utils import get_ip
 
-DMX_EVENT = pygame.USEREVENT + 1
-
-
 class DMXHandler:
-    def __init__(self, config, local_ip="auto"):
+    def __init__(
+        self,
+        config=None,
+        local_ip="auto",
+        config_path: str = "artnet_config.yml",
+        device_info_path: str = "device_config.json",
+    ):
+        # "config" is retained for compatibility with older callers; runtime DMX config
+        # is loaded from artnet_config.yml so the active universe stays aligned with the
+        # Art-Net stack's persisted settings.
         self.dmx_state = {}
         self._latest_event_data = None
         self._latest_lock = threading.Lock()
         self._last_sequence_by_source = {}
+        self.config_path = config_path
+        self.device_info_path = device_info_path
         self.rdm_debug = os.environ.get("PYPLAY_RDM_DEBUG", "0") in (
             "1",
             "true",
@@ -34,51 +45,28 @@ class DMXHandler:
         self.client = ArtNetClient(ip=local_ip)
 
         try:
-            with open("device_config.json", "r") as f:
-                json_output = f.read()
-            self.DEVICE_INFO = deserialize_device_info(json_output)
+            self.DEVICE_INFO = load_device_info(self.device_info_path)
         except Exception as exc:
             print(
-                f"[DMX] Failed to load device_config.json: {exc}. "
+                f"[DMX] Failed to load {self.device_info_path}: {exc}. "
                 "Starting with DMX input disabled."
             )
             self.DEVICE_INFO = []
 
-        # Load configuration from file or use defaults
-        config_file = "artnet_config.yml"
-        if os.path.exists(config_file):
-            try:
-                with open(config_file, "r") as f:
-                    CONFIG = safe_load(f) or {}
-            except Exception as exc:
-                print(
-                    f"[DMX] Failed to load {config_file}: {exc}. "
-                    "Using default Art-Net config."
-                )
-                CONFIG = {}
-        else:
-            CONFIG = {
-                "net": 0,
-                "sub": 0,
-                "universe": 0,
-                "port_name": "",
-                "long_name": "",
-            }
-
-        if not CONFIG:
-            CONFIG = {
-                "net": 0,
-                "sub": 0,
-                "universe": 0,
-                "port_name": "",
-                "long_name": "",
-            }
+        try:
+            config = load_artnet_config(self.config_path)
+        except Exception as exc:
+            print(
+                f"[DMX] Failed to load {self.config_path}: {exc}. "
+                "Using default Art-Net config."
+            )
+            config = dict(DEFAULT_ARTNET_CONFIG)
 
         try:
-            self.client.set_config(CONFIG, self.DEVICE_INFO)
+            self.client.set_config(config, self.DEVICE_INFO)
         except Exception as exc:
             print(f"[DMX] Failed to apply Art-Net config: {exc}")
-        self.config = CONFIG
+        self.config = config
 
         if self.rdm_debug:
             print(
@@ -194,6 +182,7 @@ class DMXHandler:
         return False
 
     def pop_latest_event(self):
+        # DMX input is consumed by polling from the main loop so we only keep the latest packet.
         with self._latest_lock:
             event_data = self._latest_event_data
             self._latest_event_data = None
@@ -201,13 +190,10 @@ class DMXHandler:
 
     def rdm_callback(self, device_id: int, parameter_id: int, device_info: dict):
         print(device_id, parameter_id)
-        json_output = serialize_device_info(device_info)
-        with open("device_config.json", "w") as f:
-            f.write(json_output)
+        save_device_info(device_info, self.device_info_path)
 
     def config_changed_callback(self, config: dict):
-        with open("artnet_config.yml", "w") as f:
-            yaml_dump(config, f)
+        save_artnet_config(config, self.config_path)
 
     def start_listening(self):
         self.client.artnet.subscribe(ArtNet.OpCode.ArtDmx, self.dmx_receive)

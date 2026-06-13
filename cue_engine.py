@@ -219,9 +219,8 @@ class CueEngine:
                 active_cue.media_fadeIn = cue.fadeIn
                 active_cue.media_fadeType = cue.fadeType
 
-    def register_callback(self, callback, args):
+    def register_callback(self, callback):
         self.callback = callback
-        self.callback_args = args
 
     def update_dmx_levels(self, universe: int, data: bytes):
         if universe < 1:
@@ -763,6 +762,7 @@ class CueEngine:
         }
 
         for active_cue in self.active_cues:
+            uniforms = dict(active_cue.shader_parameters or {})
             cue_status = {
                 "id": active_cue.cue.qid,
                 "Name": active_cue.cue.name,
@@ -770,7 +770,7 @@ class CueEngine:
                 "time": active_cue.position(),
                 "state": active_cue.state_reported.name,
                 "video_state": active_cue.video_data.status.name,
-                "uniforms": active_cue.shader_parameters
+                "uniforms": uniforms,
             }
             cue_status["uniforms"]["alpha"] = active_cue.alpha
 

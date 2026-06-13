@@ -162,8 +162,8 @@ def seek_to_time(container, stream, target_time):
         for frame in container.decode(stream):
             if frame.pts is not None and frame.time >= target_time:
                 return frame
-    except:
-        print("Seek failed")
+    except Exception as exc:
+        print(f"Seek failed: {exc}")
     return None
 
 def load_exr_still(path: str, video_data: VideoData):
@@ -227,7 +227,10 @@ def load_rgba_still(path: str, video_data: VideoData):
     video_data.status = VideoStatus.LOADED
 
 
-def load_video(path, video_data=VideoData()):
+def load_video(path, video_data: VideoData | None = None):
+    if video_data is None:
+        video_data = VideoData()
+
     print(f"Load video: {path}")
     load_start = time.perf_counter()
 
@@ -250,10 +253,6 @@ def load_video(path, video_data=VideoData()):
             load_rgba_still(path, video_data)
             _print_load_metric(path, time.perf_counter() - load_start, video_data, "image")
             return video_data
-        elif path.lower().endswith((".jpg", ".jpeg", ".png")):
-            container = av.open(path, format="image2")
-            frame_pix_format = VideoFrameFormat.RGB
-            still = True
         else:
             hwaccel = av.codec.hwaccel.HWAccel("drm", allow_software_fallback=True)
             container = av.open(path, hwaccel=hwaccel)
@@ -301,13 +300,7 @@ def load_video(path, video_data=VideoData()):
 
 
 class VideoHandler:
-    def __init__(self):
-        self.current_index = 0
-        self.video = []
-        self.video.append(VideoData())
-        self.video.append(VideoData())
-
     def load_video_async(self, path, video_data):
         video_data.status = VideoStatus.LOADING
-        thread = threading.Thread(target=load_video, args=(path, video_data))
+        thread = threading.Thread(target=load_video, args=(path, video_data), daemon=True)
         thread.start()

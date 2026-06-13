@@ -2,7 +2,6 @@
 #pragma blend ONE ZERO
 precision highp float;
 in vec2 vBaseUV;
-in vec3 vProjTex;
 out vec4 fragColor;
 
 uniform int video2Format;
@@ -12,7 +11,6 @@ uniform sampler2D video2UV;
 uniform sampler2D video2U;
 uniform sampler2D video2V;
 
-uniform mat3 homographyMatrix;
 uniform vec2 scale;
 uniform vec2 offset;
 uniform float rotation;
@@ -68,17 +66,10 @@ vec3 getVideo2Color(vec2 finalTexCoord) {
 }
 
 void main() {
-    vec2 tc = vProjTex.xy / vProjTex.z;
-    if (tc.x < 0.0 || tc.x > 1.0 || tc.y < 0.0 || tc.y > 1.0) {
-        discard;
-    }
-
     vec2 centered = (vBaseUV - 0.5) * scale;
     float c = cos(rotation);
     float s = sin(rotation);
-    mat2 rotM = mat2(c, -s, s, c);
-    vec2 rotated = rotM * centered;
-    vec2 videoTC = rotated + 0.5 + offset;
+    vec2 videoTC = mat2(c, -s, s, c) * centered + 0.5 + offset;
 
     float groupSample = getVideo2Color(videoTC).r;
     int groupIndex = clamp(int(floor(groupSample * 255.0 + 0.5)), 0, 127);

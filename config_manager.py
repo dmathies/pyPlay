@@ -12,7 +12,6 @@ class ConfigManager:
                 return json.load(file)
         except FileNotFoundError:
             return {
-                "dmx_config": {"universe": 0, "net": 0, "sub": 0},
                 "osc_config": {
                     "osc_tx_port": 8000,
                     "osc_rx_port": 9000,
@@ -26,7 +25,6 @@ class ConfigManager:
                 "Using built-in defaults."
             )
             return {
-                "dmx_config": {"universe": 0, "net": 0, "sub": 0},
                 "osc_config": {
                     "osc_tx_port": 8000,
                     "osc_rx_port": 9000,
@@ -41,9 +39,6 @@ class ConfigManager:
 
     def get_ip_address(self):
         return self.config.get("ip_address", "auto")
-
-    def get_dmx_config(self):
-        return self.config.get("dmx_config", {})
 
     def get_osc_rx_port(self):
         return self.config.get("osc_config", {}).get("osc_rx_port", 9000)

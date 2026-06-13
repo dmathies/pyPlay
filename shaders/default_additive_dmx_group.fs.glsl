@@ -2,7 +2,6 @@
 #pragma blend SRC_ALPHA ONE
 precision highp float;
 in vec2 vBaseUV;
-in vec3 vProjTex;
 out vec4 fragColor;
 
 uniform int video1Format;
@@ -26,7 +25,6 @@ uniform float alpha;
 uniform int alphaMode;
 uniform float alphaSoftness;
 uniform float dimmer;
-uniform mat3 homographyMatrix;
 uniform vec2 scale;
 uniform vec2 offset;
 uniform float rotation;
@@ -35,7 +33,6 @@ uniform float contrast;
 uniform float gamma;
 uniform vec3 dmxColor;
 uniform int video1Linear;
-uniform int dmxStart;
 uniform int tungstenStart;
 uniform float tungstenIntensity;
 
@@ -115,7 +112,7 @@ vec3 getVideo2Color(vec2 finalTexCoord) {
 
 int getDmxGroupIndex(vec2 finalTexCoord) {
     float groupSample = getVideo2Color(finalTexCoord).r;
-    return clamp(int(floor(groupSample * 255.0 + 0.5)) + dmxStart, 0, 127);
+    return clamp(int(floor(groupSample * 255.0 + 0.5)), 0, 127);
 }
 
 vec4 getDmxGroupRGBA(vec2 finalTexCoord) {
@@ -140,17 +137,10 @@ vec3 applyTungstenDimShift(vec3 rgb, float level, int groupIndex) {
 }
 
 void main() {
-    vec2 tc = vProjTex.xy / vProjTex.z;
-    if (tc.x < 0.0 || tc.x > 1.0 || tc.y < 0.0 || tc.y > 1.0) {
-        discard;
-    }
-
     vec2 centered = (vBaseUV - 0.5) * scale;
     float c = cos(rotation);
     float s = sin(rotation);
-    mat2 rotM = mat2(c, -s, s, c);
-    vec2 rotated = rotM * centered;
-    vec2 videoTC = rotated + 0.5 + offset;
+    vec2 videoTC = mat2(c, -s, s, c) * centered + 0.5 + offset;
 
     vec3 plateColor = getVideo1Color(videoTC);
     int groupIndex = dmxGroupMapEnabled == 0 ? 0 : getDmxGroupIndex(videoTC);

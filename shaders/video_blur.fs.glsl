@@ -34,9 +34,14 @@ uniform float rotation;    // Rotation in radians
 uniform float brightness;  // Range: [-1.0, 1.0]
 uniform float contrast;    // Range: [0.0, 2.0] (1.0 = no change)
 uniform float gamma;       // Range: [0.1, 5.0] (1.0 = no change)
+uniform int video1Linear;  // 1 = already linear (EXR/HDR), 0 = sRGB gamma-encoded
 
 uniform float blurSize;     // 64.
 uniform float blurQuality;  // 5.
+
+vec3 sRGBToLinear(vec3 c) {
+    return pow(max(c, vec3(0.0)), vec3(2.2));
+}
 
 vec3 NV12ToRGB(float y, vec2 uv) {
     float Y = y;

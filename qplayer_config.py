@@ -269,11 +269,11 @@ class ShowMetadata:
     syncShowFileOnSave: bool = False
     nodeName: str = "Video1"
     remoteNodes: tuple[dict[str, str]] = tuple()
-    mscRXPort: int = 6004,
-    mscTXPort: int = 6004,
-    mscRXDevice: int = 112,
-    mscTXDevice: int = 113,
-    mscExecutor: int = -1,
+    mscRXPort: int = 6004
+    mscTXPort: int = 6004
+    mscRXDevice: int = 112
+    mscTXDevice: int = 113
+    mscExecutor: int = -1
     mscPage: int = -1
 
 @dataclass
