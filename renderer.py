@@ -18,7 +18,7 @@ from texture_manager import TextureManager
 from video_handler import VideoData, VideoStatus
 
 if TYPE_CHECKING:
-    from cue_engine import ActiveCue
+    from active_cue import ActiveCue
 
 
 class Renderer:

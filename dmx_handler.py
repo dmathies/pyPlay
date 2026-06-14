@@ -1,3 +1,4 @@
+import logging
 import ArtNet
 import os
 import time
@@ -13,17 +14,22 @@ from dmx_storage import (
 )
 from utils import get_ip
 
+
+LOGGER = logging.getLogger(__name__)
+
+
 class DMXHandler:
     def __init__(
         self,
         config=None,
         local_ip="auto",
-        config_path: str = "artnet_config.yml",
+        config_path: str = "config.json",
         device_info_path: str = "device_config.json",
+        log_artnet_packets: bool = False,
     ):
         # "config" is retained for compatibility with older callers; runtime DMX config
-        # is loaded from artnet_config.yml so the active universe stays aligned with the
-        # Art-Net stack's persisted settings.
+        # is loaded from config.json so the active universe stays aligned with the
+        # app's persisted settings.
         self.dmx_state = {}
         self._latest_event_data = None
         self._latest_lock = threading.Lock()
@@ -40,14 +46,16 @@ class DMXHandler:
             "true",
             "True",
         )
+        self.log_artnet_packets = log_artnet_packets
+        self._accepted_packet_count = 0
 
         local_ip = get_ip(local_ip)
         self.client = ArtNetClient(ip=local_ip)
 
         try:
             self.DEVICE_INFO = load_device_info(self.device_info_path)
-        except Exception as exc:
-            print(
+        except (OSError, ValueError) as exc:
+            LOGGER.warning(
                 f"[DMX] Failed to load {self.device_info_path}: {exc}. "
                 "Starting with DMX input disabled."
             )
@@ -55,8 +63,8 @@ class DMXHandler:
 
         try:
             config = load_artnet_config(self.config_path)
-        except Exception as exc:
-            print(
+        except (OSError, ValueError) as exc:
+            LOGGER.warning(
                 f"[DMX] Failed to load {self.config_path}: {exc}. "
                 "Using default Art-Net config."
             )
@@ -65,14 +73,49 @@ class DMXHandler:
         try:
             self.client.set_config(config, self.DEVICE_INFO)
         except Exception as exc:
-            print(f"[DMX] Failed to apply Art-Net config: {exc}")
+            LOGGER.warning("[DMX] Failed to apply Art-Net config: %s", exc)
         self.config = config
 
         if self.rdm_debug:
-            print(
+            LOGGER.info(
                 "[RDM] Debug logging enabled "
                 "(PYPLAY_RDM_DEBUG=1, optional PYPLAY_RDM_DEBUG_MAX_BYTES=64)"
             )
+
+    def _get_listen_target(self) -> tuple[int, int, int, int, int]:
+        universe = int(self.config.get("universe", 0) or 0)
+        net = int(self.config.get("net", 0) or 0)
+        sub = int(self.config.get("sub", 0) or 0)
+        universe15 = self.client.artnet.to_universe15bit(universe, net, sub)
+        pyplay_universe = universe + 1
+        return net, sub, universe, universe15, pyplay_universe
+
+    def _log_listen_target(self, prefix: str) -> None:
+        net, sub, universe, universe15, pyplay_universe = self._get_listen_target()
+        LOGGER.info(
+            f"{prefix} net={net} sub={sub} universe={universe} "
+            f"(Art-Net 15-bit={universe15}, pyPlay universe={pyplay_universe})"
+        )
+
+    def _log_packet_received(
+        self,
+        ip: str,
+        port: int,
+        universe15: int,
+        sequence: int,
+        data_len: int,
+    ) -> None:
+        if not self.log_artnet_packets:
+            return
+
+        self._accepted_packet_count += 1
+        _, _, universe, _, pyplay_universe = self._get_listen_target()
+        LOGGER.info(
+            f"[DMX] Accepted ArtDmx packet #{self._accepted_packet_count} "
+            f"from {ip}:{port} universe={universe} "
+            f"(Art-Net 15-bit={universe15}, pyPlay universe={pyplay_universe}) "
+            f"seq={sequence} data_len={data_len}"
+        )
 
     def dmx_receive(self, op_code, ip, port, reply):
         if not self.DEVICE_INFO:
@@ -100,7 +143,7 @@ class DMXHandler:
             dmx_data: bytes = reply.get("Data") or bytes()
             required_length = base_addr + 23
             if base_addr is None or base_addr <= 0 or len(dmx_data) < required_length:
-                print(
+                LOGGER.warning(
                     f"[DMX] Ignoring short/invalid packet: base_addr={base_addr}, "
                     f"data_len={len(dmx_data)}"
                 )
@@ -109,6 +152,14 @@ class DMXHandler:
             fade_time = dmx_data[base_addr + 2] / 10.0
             if fade_time == 0:
                 fade_time = 0.1
+
+            self._log_packet_received(
+                ip=ip,
+                port=port,
+                universe15=universe,
+                sequence=sequence,
+                data_len=len(dmx_data),
+            )
 
             event_data = {
                 "universe": int(uni) + 1,
@@ -147,8 +198,8 @@ class DMXHandler:
                 self.dmx_state = event_data
                 with self._latest_lock:
                     self._latest_event_data = event_data
-        except Exception as exc:
-            print(f"[DMX] Failed to process packet from {ip}:{port}: {exc}")
+        except (AttributeError, IndexError, KeyError, TypeError, ValueError) as exc:
+            LOGGER.warning("[DMX] Failed to process packet from %s:%s: %s", ip, port, exc)
 
     def _accept_sequence(self, ip: str, universe: int, sequence: int) -> bool:
         # Sequence 0 disables ordering checks per the Art-Net spec.
@@ -163,7 +214,7 @@ class DMXHandler:
 
         if sequence == last_sequence:
             if self.sequence_debug:
-                print(
+                LOGGER.info(
                     f"[DMXSeq] Drop duplicate ip={ip} universe={universe} seq={sequence}"
                 )
             return False
@@ -175,7 +226,7 @@ class DMXHandler:
             return True
 
         if self.sequence_debug:
-            print(
+            LOGGER.info(
                 f"[DMXSeq] Drop out-of-order ip={ip} universe={universe} "
                 f"seq={sequence} last={last_sequence}"
             )
@@ -189,19 +240,22 @@ class DMXHandler:
         return event_data
 
     def rdm_callback(self, device_id: int, parameter_id: int, device_info: dict):
-        print(device_id, parameter_id)
+        LOGGER.info("[RDM] device_id=%s parameter_id=%s", device_id, parameter_id)
         save_device_info(device_info, self.device_info_path)
 
     def config_changed_callback(self, config: dict):
+        self.config = dict(config)
         save_artnet_config(config, self.config_path)
+        self._log_listen_target("[DMX] Updated listen target:")
 
     def start_listening(self):
         self.client.artnet.subscribe(ArtNet.OpCode.ArtDmx, self.dmx_receive)
         self.client.register_rdm_config_callback(self.rdm_callback)
         self.client.register_config_callback(self.config_changed_callback)
+        self._log_listen_target("[DMX] Listening for ArtDmx on")
         while True:
             try:
                 self.client.artnet.listen(timeout=30.0)
             except Exception as exc:
-                print(f"[DMX] Listener crashed, retrying: {exc}")
+                LOGGER.warning("[DMX] Listener crashed, retrying: %s", exc)
                 time.sleep(1.0)

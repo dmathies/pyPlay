@@ -1,13 +1,20 @@
-import os
+from pathlib import Path
 from threading import Thread
 from typing import Any
-from yaml import safe_load
 from artnet import OpCode
 from ArtNet.client import  ArtNetClient
-from ArtNet.helper import serialize_device_info, deserialize_device_info
+from dmx_storage import (
+    load_artnet_config,
+    load_device_info,
+    save_artnet_config,
+    save_device_info,
+)
 
 
 DEVICE_INFO = []
+ROOT_DIR = Path(__file__).resolve().parent.parent
+CONFIG_PATH = ROOT_DIR / "config.json"
+DEVICE_INFO_PATH = ROOT_DIR / "device_config.json"
 
 def poll_reply(op_code: OpCode, ip: str, port: int, reply: dict[str, Any]) -> None:
     print(f"Received {op_code.name} from {ip}:{port}")
@@ -26,23 +33,14 @@ def main():
 
     client : ArtNetClient = ArtNetClient(ip="192.168.0.208")
 
-    with open("device_config.json", "r") as f:
-        json_output = f.read()
+    DEVICE_INFO = load_device_info(str(DEVICE_INFO_PATH))
+    print(f"DEVICE_INFO configuration updated: {DEVICE_INFO_PATH}")
 
-    DEVICE_INFO = deserialize_device_info(json_output)
-
-    print(f"DEVICE_INFO configuration updated: {json_output}")
-
-    # Load configuration from file or use defaults
-    config_file = "artnet_config.yml"
-    if os.path.exists(config_file):
-        with open(config_file, "r") as f:
-            CONFIG = safe_load(f)
-    else:
-        CONFIG = {"net": 0, "sub": 0, "universe": 0, "port_name": "", "long_name": ""}
+    CONFIG = load_artnet_config(str(CONFIG_PATH))
 
     client.set_config(CONFIG, DEVICE_INFO)
     client.register_rdm_config_callback(rdm_callback)
+    client.register_config_callback(config_changed_callback)
 
 
     #artnet.subscribe(OpCode.ArtPollReply, poll_reply)
@@ -57,16 +55,10 @@ def main():
 
 def rdm_callback(device_id:int, parameter_id: int):
     print(device_id, parameter_id)
-    json_output = serialize_device_info(DEVICE_INFO)
-    with open("device_config.json", "w") as f:
-        f.write(json_output)
-
-
-import yaml
+    save_device_info(DEVICE_INFO, str(DEVICE_INFO_PATH))
 
 def config_changed_callback():
-    with open("artnet_config.yml", "w") as f:
-        yaml.dump(CONFIG, f)
+    save_artnet_config(CONFIG, str(CONFIG_PATH))
     print("")
 
 if __name__ == "__main__":

@@ -1,10 +1,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import logging
 import os
 import shutil
 
 from qplayer_config import QProjConfig, ShowMetadata, load_qproj, load_qproj_from_bytes
+
+
+LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -25,12 +29,14 @@ def empty_show_config() -> QProjConfig:
 def safe_load_show(path: str) -> QProjConfig:
     try:
         show = load_qproj(path)
-        print(f"[Startup] Loaded show file {path}")
+        LOGGER.info("[Startup] Loaded show file %s", path)
         return show
     except FileNotFoundError:
-        print(f"[Startup] Show file not found: {path}. Starting with an empty show.")
-    except Exception as exc:
-        print(
+        LOGGER.warning(
+            "[Startup] Show file not found: %s. Starting with an empty show.", path
+        )
+    except (OSError, TypeError, ValueError, KeyError) as exc:
+        LOGGER.warning(
             f"[Startup] Failed to load show file {path}: {exc}. "
             "Starting with an empty show."
         )
@@ -46,18 +52,22 @@ def apply_show_update(cue_file: str, cue_data: bytes | str) -> ShowUpdateResult:
         backup_path = cue_file + ".bak"
         try:
             shutil.copy2(cue_file, backup_path)
-            print(f"Backup created at {backup_path}")
-        except Exception as exc:
+            LOGGER.info("[ShowUpdate] Backup created at %s", backup_path)
+        except OSError as exc:
             applied_from_memory_only = True
-            print(f"Error creating backup for cue file {exc}")
+            LOGGER.warning("[ShowUpdate] Error creating backup for cue file: %s", exc)
 
     try:
         with open(cue_file, "wb") as handle:
             handle.write(payload)
-            print(f"Successfully wrote {len(payload)} bytes to {cue_file}")
-    except Exception as exc:
+            LOGGER.info(
+                "[ShowUpdate] Successfully wrote %s bytes to %s",
+                len(payload),
+                cue_file,
+            )
+    except OSError as exc:
         applied_from_memory_only = True
-        print(f"Error writing to cue file {exc}")
+        LOGGER.warning("[ShowUpdate] Error writing to cue file: %s", exc)
 
     return ShowUpdateResult(
         config=config,

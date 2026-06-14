@@ -15,6 +15,7 @@ Options:
   --no-post              Disable bloom/tonemap postprocessing.
   --profile              Print periodic render timing breakdowns.
   --show-fps             Show on-screen FPS overlay.
+  --log-artnet-rx        Log each accepted ArtDmx packet.
   --warp-mesh NxM        Set output warp mesh resolution, e.g. 16x16 or 8.
   --scene-scale S        Internal scene scale from 0.1 to 1.0, e.g. 0.8.
   --ndi                  Enable NDI output.
@@ -43,6 +44,7 @@ class AppOptions:
     disable_postprocess: bool = False
     profile_render: bool = False
     show_fps_overlay: bool = False
+    log_artnet_packets: bool = False
     warp_mesh: tuple[int, int] = (16, 16)
     scene_scale: float = 1.0
     ndi_enabled: bool = False
@@ -71,6 +73,7 @@ def parse_cli_options(argv: Sequence[str]) -> AppOptions:
     disable_postprocess = _extract_flag(args, "--no-post")
     profile_render = _extract_flag(args, "--profile")
     show_fps_overlay = _extract_flag(args, "--show-fps")
+    log_artnet_packets = _extract_flag(args, "--log-artnet-rx")
 
     warp_mesh = _parse_warp_mesh(_extract_value(args, "--warp-mesh"), default=(16, 16))
     scene_scale = _parse_scene_scale(_extract_value(args, "--scene-scale"), default=1.0)
@@ -89,6 +92,7 @@ def parse_cli_options(argv: Sequence[str]) -> AppOptions:
         disable_postprocess=disable_postprocess,
         profile_render=profile_render,
         show_fps_overlay=show_fps_overlay,
+        log_artnet_packets=log_artnet_packets,
         warp_mesh=warp_mesh,
         scene_scale=scene_scale,
         ndi_enabled=ndi_enabled,

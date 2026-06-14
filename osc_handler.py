@@ -1,24 +1,34 @@
+import logging
 import threading
 import time
 
-import pygame
 from pythonosc.dispatcher import Dispatcher
 from pythonosc.osc_server import BlockingOSCUDPServer
 from pythonosc import udp_client
 
+from active_cue import ActiveCue, CueStatus
+from app_event_bus import AppEventBus, CueCommandEvent, ShowUpdateEvent
 import utils
-from cue_engine import ActiveCue, CueStatus
 from qplayer_config import LoopMode
 from utils import get_ip
 
-OSC_MESSAGE = pygame.USEREVENT + 2
+
+LOGGER = logging.getLogger(__name__)
 
 
 class OSCHandler:
-    def __init__(self, ip="auto", rx_port=8000, tx_port=9000, name="osc_handler"):
+    def __init__(
+        self,
+        event_bus: AppEventBus,
+        ip="auto",
+        rx_port=8000,
+        tx_port=9000,
+        name="osc_handler",
+    ):
 
         ip = get_ip(ip)
 
+        self.event_bus = event_bus
         self.ip = ip
         self.name = name
         self.rx_port = rx_port
@@ -37,13 +47,13 @@ class OSCHandler:
         )
         # self.client._sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
 
-        print(f"Connected to OSC on {ip} (tx:{tx_port}) (rx:{rx_port})")
+        LOGGER.info("Connected to OSC on %s (tx:%s) (rx:%s)", ip, tx_port, rx_port)
 
         self.last_update_time = time.time()
         self.received_showfile_chunks = {}
 
     def default_handler(self, address: str, *args):
-        print(f"OSC Message Received: {address}, {args}")
+        LOGGER.info("OSC Message Received: %s, %s", address, args)
 
     def qplayer_handler(self, client_address: list, address: str, *args):
         if len(args) > 0:
@@ -54,11 +64,7 @@ class OSCHandler:
                     command = address_parts[3]
                     if command in ("go", "pause", "unpause", "stop", "preload"):
                         args = args[1:]
-                        pygame.event.post(
-                            pygame.event.Event(
-                                OSC_MESSAGE, data={"command": command, "args": args}
-                            )
-                        )
+                        self.event_bus.publish(CueCommandEvent(command=command, args=tuple(args)))
                     elif command == "ping":
                         # Don't broadcast the pong
                         reply = udp_client.SimpleUDPClient(
@@ -72,7 +78,7 @@ class OSCHandler:
                             )
             else:
                 if address != "/qplayer/remote/discovery":
-                    print(f"Not for {self.name}")
+                    LOGGER.debug("[OSC] Ignoring message not for %s", self.name)
 
 
     def handle_showfile(
@@ -92,8 +98,12 @@ class OSCHandler:
         )
 
         if len(self.received_showfile_chunks) == total_blocks:
-            print(
-                f"Received file {block_number+1}/{total_blocks} from {client_address[0]}:{self.tx_port}"
+            LOGGER.info(
+                "Received file %s/%s from %s:%s",
+                block_number + 1,
+                total_blocks,
+                client_address[0],
+                self.tx_port,
             )
 
             reply.send_message(
@@ -103,11 +113,7 @@ class OSCHandler:
             blob = b"".join(
                 self.received_showfile_chunks[i] for i in range(total_blocks)
             )
-            pygame.event.post(
-                pygame.event.Event(
-                    OSC_MESSAGE, data={"command": "update-show", "args": blob}
-                )
-            )
+            self.event_bus.publish(ShowUpdateEvent(payload=blob))
             self.received_showfile_chunks = {}
 
     def start_client_discovery(self):
@@ -119,7 +125,7 @@ class OSCHandler:
                 self.client.send_message("/qplayer/remote/discovery", self.name)
                 # print(f"Beacon: {self.name}")
             except OSError as exc:
-                print(f"[OSC] Discovery beacon send failed: {exc}")
+                LOGGER.warning("[OSC] Discovery beacon send failed: %s", exc)
             time.sleep(1)
 
     def start_server(self):

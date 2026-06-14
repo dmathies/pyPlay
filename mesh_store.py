@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import asdict
 import glob
 import json
+import logging
 import os
 import time
 from typing import Any
@@ -11,6 +12,7 @@ from qplayer_config import Point
 
 
 DEFAULT_SAVE_DIR = "mesh_versions"
+LOGGER = logging.getLogger(__name__)
 
 
 def save_mesh_version(renderer, save_dir: str = DEFAULT_SAVE_DIR) -> int:
@@ -32,7 +34,7 @@ def save_mesh_version(renderer, save_dir: str = DEFAULT_SAVE_DIR) -> int:
     with open(os.path.join(save_dir, "mesh_latest.json"), "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2)
 
-    print(f"[mesh] saved {path}")
+    LOGGER.info("[mesh] saved %s", path)
     return version
 
 
@@ -51,7 +53,7 @@ def load_previous_mesh(save_dir: str = DEFAULT_SAVE_DIR) -> dict[str, Any] | Non
 def apply_mesh_state(renderer, loaded_mesh: dict[str, Any], context: str = "mesh restore") -> bool:
     try:
         version = loaded_mesh.get("version", "unknown")
-        print(f"[mesh] reverting to v{version}")
+        LOGGER.info("[mesh] reverting to v%s", version)
 
         _restore_grid(
             renderer,
@@ -74,8 +76,8 @@ def apply_mesh_state(renderer, loaded_mesh: dict[str, Any], context: str = "mesh
         renderer.set_corners([Point(c["x"], c["y"]) for c in left_corners_data], "left")
         renderer.set_corners([Point(c["x"], c["y"]) for c in right_corners_data], "right")
         return True
-    except Exception as exc:
-        print(f"[mesh] Failed during {context}: {exc}")
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError) as exc:
+        LOGGER.warning("[mesh] Failed during %s: %s", context, exc)
         return False
 
 
@@ -121,7 +123,7 @@ def _next_version(save_dir: str) -> int:
     last = versions[-1]
     try:
         number = int(os.path.basename(last)[6:9])
-    except Exception:
+    except (TypeError, ValueError):
         number = len(versions) + 1
     return number + 1
 
@@ -132,8 +134,8 @@ def _load_mesh_file(path: str, label: str) -> dict[str, Any] | None:
     try:
         with open(path, encoding="utf-8") as handle:
             return json.load(handle)
-    except Exception as exc:
-        print(f"[mesh] Failed to load {label} from {path}: {exc}")
+    except (json.JSONDecodeError, OSError) as exc:
+        LOGGER.warning("[mesh] Failed to load %s from %s: %s", label, path, exc)
         return None
 
 
@@ -144,7 +146,7 @@ def _restore_grid(renderer, screen: str, loaded_grid, current_grid) -> None:
     current_cols = len(current_grid[0]) if current_rows else 0
 
     if (saved_rows, saved_cols) != (current_rows, current_cols):
-        print(
+        LOGGER.warning(
             f"[mesh] {screen} grid size mismatch: saved={saved_cols}x{saved_rows} "
             f"current={current_cols}x{current_rows}; restoring overlap only"
         )

@@ -1,18 +1,20 @@
-import pygame
+import logging
 import threading
 import asyncio
 import json
 import websockets
 from websockets.legacy.server import WebSocketServerProtocol
 
+from app_event_bus import AppEventBus, WebSocketMessageEvent
 from qplayer_config import FramingShutter
 
-# Custom Pygame event
-WS_EVENT = pygame.USEREVENT + 4
+
+LOGGER = logging.getLogger(__name__)
 
 
 class WebSocketHandler:
-    def __init__(self, host="0.0.0.0", port=8765):
+    def __init__(self, event_bus: AppEventBus, host="0.0.0.0", port=8765):
+        self.event_bus = event_bus
         self.host = host
         self.port = port
         self.clients = set()
@@ -31,7 +33,7 @@ class WebSocketHandler:
                 self.loop.run_until_complete(self.run_server())
             except Exception as exc:
                 self.start_error = exc
-                print(
+                LOGGER.warning(
                     f"[WS] Failed to start WebSocket server on "
                     f"{self.host}:{self.port}: {exc}"
                 )
@@ -46,8 +48,7 @@ class WebSocketHandler:
         try:
             async for message in websocket:
                 data = json.loads(message)
-                event = pygame.event.Event(WS_EVENT, {"data": data})
-                pygame.event.post(event)
+                self.event_bus.publish(WebSocketMessageEvent(data=data))
         except websockets.exceptions.ConnectionClosed:
             pass
         finally:
@@ -70,8 +71,8 @@ class WebSocketHandler:
         for i, ws in enumerate(tuple(self.clients)):
             try:
                 await ws.send(msg)
-            except Exception as e:
-                print(f"[WS] Failed to send to client {i}: {e}")
+            except (OSError, websockets.exceptions.ConnectionClosed) as exc:
+                LOGGER.warning("[WS] Failed to send to client %s: %s", i, exc)
                 self.clients.discard(ws)
 
         # await asyncio.gather(*(ws.send(msg) for ws in self.clients if ws.open))

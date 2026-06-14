@@ -26,7 +26,7 @@ from qplayer_config import AlphaMode, FramingShutter, VideoCue, VideoFraming
 from video_handler import VideoData, VideoStatus
 
 if TYPE_CHECKING:
-    from cue_engine import ActiveCue
+    from active_cue import ActiveCue
     from renderer import Renderer
 
 

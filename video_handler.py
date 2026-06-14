@@ -1,14 +1,19 @@
 from enum import IntEnum
-from typing import Iterator, Optional
-import av
-from av.container import InputContainer, OutputContainer
+import logging
+from pathlib import Path
 import threading
 import time
-from pathlib import Path
+from typing import Iterator, Optional
+
+import av
+from av.container import InputContainer, OutputContainer
 import numpy as np
 import pygame
 
 from pyp_image import find_content_bounds_uv, read_exr_rgba, read_pyp_image
+
+
+LOGGER = logging.getLogger(__name__)
 
 
 def _media_size_mb(path: str) -> float:
@@ -28,7 +33,7 @@ def _print_load_metric(
     video_data.source_path = path
     video_data.load_kind = media_kind
     video_data.load_ms = elapsed_seconds * 1000.0
-    print(
+    LOGGER.info(
         f"[MediaLoad] kind={media_kind} size={size_mb:.2f}MB "
         f"dims={video_data.width}x{video_data.height} "
         f"hdr={int(video_data.hdr_still)} half={int(video_data.hdr_half_still)} "
@@ -85,8 +90,8 @@ class VideoData:
             try:
                 # This tears down the codec + hwaccel context
                 self.container.close()
-            except Exception as e:
-                print(f"[VideoData] Error closing container: {e}")
+            except Exception as exc:
+                LOGGER.warning("[VideoData] Error closing container: %s", exc)
 
         self.container = None
         self.source_path = ""
@@ -120,16 +125,13 @@ class VideoData:
                     frame = next(self.gen)
                 else:
                     frame = None
-
             except StopIteration:
                 frame = self.current_frame
                 self.still = True
                 # frame = self.seek_start()
-
-            except Exception as e:
+            except Exception as exc:
                 # Transient decode error: don't crash, don't blank
-                print(f"Decode error: {e} – freezing on last frame")
-
+                LOGGER.warning("Decode error: %s - freezing on last frame", exc)
                 frame = self.current_frame
 
         self.current_frame = frame
@@ -163,8 +165,9 @@ def seek_to_time(container, stream, target_time):
             if frame.pts is not None and frame.time >= target_time:
                 return frame
     except Exception as exc:
-        print(f"Seek failed: {exc}")
+        LOGGER.warning("Seek failed: %s", exc)
     return None
+
 
 def load_exr_still(path: str, video_data: VideoData):
     image = read_exr_rgba(path)
@@ -231,7 +234,7 @@ def load_video(path, video_data: VideoData | None = None):
     if video_data is None:
         video_data = VideoData()
 
-    print(f"Load video: {path}")
+    LOGGER.info("Load video: %s", path)
     load_start = time.perf_counter()
 
     try:
@@ -245,7 +248,7 @@ def load_video(path, video_data: VideoData | None = None):
                 _print_load_metric(path, time.perf_counter() - load_start, video_data, "exr")
                 return video_data
             except Exception as exr_error:
-                print(f"[EXR] Falling back to PyAV for {path}: {exr_error}")
+                LOGGER.warning("[EXR] Falling back to PyAV for %s: %s", path, exr_error)
                 container = av.open(path, format="image2")
                 frame_pix_format = VideoFrameFormat.RGB
                 still = True
@@ -294,8 +297,8 @@ def load_video(path, video_data: VideoData | None = None):
         media_kind = "still-av" if still else "video"
         _print_load_metric(path, time.perf_counter() - load_start, video_data, media_kind)
 
-    except Exception as e:
-        print(f"Error loading video {path}: {e}")
+    except Exception as exc:
+        LOGGER.warning("Error loading video %s: %s", path, exc)
     return video_data
 
 

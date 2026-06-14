@@ -1,4 +1,25 @@
 import json
+import logging
+
+
+LOGGER = logging.getLogger(__name__)
+
+
+DEFAULT_CONFIG = {
+    "dmx_config": {
+        "net": 0,
+        "sub": 0,
+        "universe": 0,
+        "port_name": "",
+        "long_name": "",
+    },
+    "osc_config": {
+        "osc_tx_port": 8000,
+        "osc_rx_port": 9000,
+        "osc_name": "Video1",
+    },
+    "ip_address": "auto",
+}
 
 
 class ConfigManager:
@@ -9,32 +30,21 @@ class ConfigManager:
     def load_config(self):
         try:
             with open(self.config_path, "r") as file:
-                return json.load(file)
+                loaded = json.load(file)
+                if not isinstance(loaded, dict):
+                    return json.loads(json.dumps(DEFAULT_CONFIG))
+                return _merge_defaults(loaded)
         except FileNotFoundError:
-            return {
-                "osc_config": {
-                    "osc_tx_port": 8000,
-                    "osc_rx_port": 9000,
-                    "osc_name": "Video1",
-                },
-                "ip_address": "auto",
-            }
+            return json.loads(json.dumps(DEFAULT_CONFIG))
         except (json.JSONDecodeError, OSError) as exc:
-            print(
+            LOGGER.warning(
                 f"[Config] Failed to load {self.config_path}: {exc}. "
                 "Using built-in defaults."
             )
-            return {
-                "osc_config": {
-                    "osc_tx_port": 8000,
-                    "osc_rx_port": 9000,
-                    "osc_name": "Video1",
-                },
-                "ip_address": "auto",
-            }
+            return json.loads(json.dumps(DEFAULT_CONFIG))
 
     def save_config(self):
-        with open(self.config_path, "w") as file:
+        with open(self.config_path, "w", encoding="utf-8") as file:
             json.dump(self.config, file, indent=4)
 
     def get_ip_address(self):
@@ -48,3 +58,16 @@ class ConfigManager:
 
     def get_osc_name(self):
         return self.config.get("osc_config", {}).get("osc_name", "None")
+
+
+def _merge_defaults(loaded: dict) -> dict:
+    merged = json.loads(json.dumps(DEFAULT_CONFIG))
+    for key, value in loaded.items():
+        if (
+            isinstance(value, dict)
+            and isinstance(merged.get(key), dict)
+        ):
+            merged[key].update(value)
+        else:
+            merged[key] = value
+    return merged

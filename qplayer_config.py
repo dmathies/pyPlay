@@ -1,4 +1,5 @@
 import json
+import logging
 import re
 from dataclasses import dataclass
 from typing import List, Optional, Dict, Any, Union
@@ -11,6 +12,9 @@ except ImportError:
     # Python 3.10 compatibility
     class StrEnum(str, Enum):
         pass
+
+
+LOGGER = logging.getLogger(__name__)
 
 
 # === Enums ===
@@ -102,10 +106,10 @@ def format_timecode(td: timedelta) -> str:
 def parse_enum(enum_class, value, default=None):
     try:
         return enum_class(value)
-    except Exception:
+    except (TypeError, ValueError):
         try:
             return default or list(enum_class)[value]
-        except IndexError:
+        except (IndexError, TypeError):
             return default
 
 # === Point, and FramingShutter ===
@@ -335,7 +339,7 @@ def parse_dmx_address(value: Any, cue_id: str = "") -> Optional[int]:
     if channel_match:
         channel = int(channel_match.group(1))
         if channel < 1 or channel > 510:
-            print(
+            LOGGER.warning(
                 f"[qplayer_config] Invalid dmxAddress '{value}'"
                 f"{' for cue ' + cue_id if cue_id else ''}. Channel must be 1..510 for RGB (+ optional A on channel 4)."
             )
@@ -344,7 +348,7 @@ def parse_dmx_address(value: Any, cue_id: str = "") -> Optional[int]:
 
     match = DMX_ADDRESS_PATTERN.match(text)
     if not match:
-        print(
+        LOGGER.warning(
             f"[qplayer_config] Invalid dmxAddress '{value}'"
             f"{' for cue ' + cue_id if cue_id else ''}. Expected a channel number or legacy 'Universe-Channel'."
         )
@@ -353,7 +357,7 @@ def parse_dmx_address(value: Any, cue_id: str = "") -> Optional[int]:
     channel = int(match.group(2))
 
     if channel < 1 or channel > 510:
-        print(
+        LOGGER.warning(
             f"[qplayer_config] Invalid dmxAddress '{value}'"
             f"{' for cue ' + cue_id if cue_id else ''}. Channel must be 1..510 for RGB (+ optional A on channel 4)."
         )
