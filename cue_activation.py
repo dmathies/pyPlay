@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Optional
 from active_cue import ActiveCue, CueStatus
 from qplayer_config import (
     CueUnion,
+    DowserCue,
     FadeType,
     LoopMode,
     ShaderParams,
@@ -89,7 +90,7 @@ class CueActivationManager:
                 self._restart_existing_playback(match, cue, paused)
             return
 
-        if isinstance(cue, (VideoCue, VideoFraming, ShaderParams)):
+        if isinstance(cue, (VideoCue, VideoFraming, ShaderParams, DowserCue)):
             self.begin_new_playback(cue, paused=paused)
             return
 
@@ -121,6 +122,8 @@ class CueActivationManager:
             self._start_new_video_cue(active_cue, cue)
         elif isinstance(cue, ShaderParams):
             self._start_new_shader_params_cue(active_cue, cue)
+        elif isinstance(cue, DowserCue):
+            self._start_new_dowser_cue(active_cue)
 
         cue_engine.add_active_cue(active_cue)
 
@@ -176,6 +179,8 @@ class CueActivationManager:
             self._restart_existing_framing_cue(match, cue, paused)
         elif isinstance(cue, ShaderParams):
             self._restart_existing_shader_params_cue(match, cue, paused)
+        elif isinstance(cue, DowserCue):
+            self._restart_existing_dowser_cue(match, paused)
 
         match.loop_counter = 0
         match.state_reported = CueStatus.EMPTY
@@ -332,3 +337,22 @@ class CueActivationManager:
                 f"[ShaderParamsCue] Started qid={active_cue.qid} target={cue.videoQid} "
                 f"fadeIn={active_cue.media_fadeIn} params={active_cue.shader_parameters}"
             )
+
+    @staticmethod
+    def _start_new_dowser_cue(active_cue: ActiveCue) -> None:
+        active_cue.playback_clock_started = True
+        active_cue.alpha = 1.0
+        active_cue.complete = False
+        active_cue.endLoop = True
+
+    @staticmethod
+    def _restart_existing_dowser_cue(
+        match: ActiveCue,
+        paused: bool,
+    ) -> None:
+        match.cue_start_time = time.time()
+        match.alpha = 1.0
+        match.complete = False
+        match.endLoop = True
+        match.paused = paused
+        match.pause_time = match.cue_start_time

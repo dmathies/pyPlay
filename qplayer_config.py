@@ -28,6 +28,7 @@ class CueType(StrEnum):
     VideoCue = "VideoCue"
     VideoFramingCue = "VideoFramingCue"
     ShaderParamsCue = "ShaderParamsCue"
+    DowserCue = "DowserCue"
 
 
 class AlphaMode(StrEnum):
@@ -236,6 +237,15 @@ class ShaderParams(Cue):
     shaderParameters: Optional[list[ShaderParam]] = None
 
 
+@dataclass
+class DowserCue(Cue):
+    # 0..100 maps to a physical 0..180 degree command.
+    # Negative values are treated as a home command.
+    angle: Optional[float] = None
+    home: bool = False
+    port: Optional[str] = None
+
+
 CueUnion = Union[
     GroupCue,
     DummyCue,
@@ -246,6 +256,7 @@ CueUnion = Union[
     VideoCue,
     VideoFraming,
     ShaderParams,
+    DowserCue,
 ]
 
 
@@ -312,6 +323,31 @@ def parse_shader_param(p: dict[str, float]) -> ShaderParam:
     return ShaderParam(p.get("name", ""), p.get("value", 0))
 
 
+def parse_optional_float(value: Any) -> Optional[float]:
+    if value in (None, ""):
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def parse_bool(value: Any, default: bool = False) -> bool:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return bool(value)
+
+    text = str(value).strip().lower()
+    if text in ("1", "true", "yes", "on", "y"):
+        return True
+    if text in ("0", "false", "no", "off", "n"):
+        return False
+    return default
+
+
 DMX_ADDRESS_PATTERN = re.compile(r"^\s*(\d+)\s*-\s*(\d+)\s*$")
 DMX_CHANNEL_PATTERN = re.compile(r"^\s*(\d+)\s*$")
 
@@ -367,8 +403,12 @@ def parse_dmx_address(value: Any, cue_id: str = "") -> Optional[int]:
 
 
 def parse_cue(data: Dict[str, Any]) -> CueUnion:
+    cue_type_raw = data["$type"]
+    if cue_type_raw == "VideoDowserCue":
+        cue_type_raw = CueType.DowserCue.value
+
     base = {
-        "type": parse_enum(CueType, data["$type"]),
+        "type": parse_enum(CueType, cue_type_raw),
         "qid": str(data["qid"]),
         "parent": data.get("parent"),
         "name": data.get("name", ""),
@@ -475,6 +515,18 @@ def parse_cue(data: Dict[str, Any]) -> CueUnion:
                 parse_shader_param(x)
                 for x in data.get("shaderParameters", data.get("uniforms", []))
             ],
+        )
+    elif cue_type == CueType.DowserCue:
+        angle = parse_optional_float(data.get("angle", data.get("position")))
+        home = parse_bool(data.get("home"), False)
+        if angle is not None and angle < 0:
+            home = True
+
+        return DowserCue(
+            **base,
+            angle=angle,
+            home=home,
+            port=data.get("port"),
         )
     elif cue_type == CueType.GroupCue:
         return GroupCue(**base)

@@ -5,6 +5,7 @@ OpenEXR
 pygame==2.6.1
 PyOpenGL==3.1.9
 python-osc==1.9.3
+pyserial>=3.5
 PyYAML==6.0.2
 
 netifaces~=0.11.0

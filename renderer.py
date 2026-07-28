@@ -12,7 +12,7 @@ from compositor import Compositor
 from mesh_warp import MeshWarpManager
 from overlay import OverlayManager
 from postprocess import PostprocessManager
-from qplayer_config import AlphaMode, FadeType, FramingShutter, Point, VideoCue
+from qplayer_config import FadeType, FramingShutter, Point, VideoCue
 from shader_manager import ShaderManager
 from texture_manager import TextureManager
 from video_handler import VideoData, VideoStatus
@@ -241,9 +241,9 @@ class Renderer:
         self.register_shader_program("output_warp")
         self.set_shader("default")
 
-        self.setup_geometry(rows=self.warp_mesh[1], cols=self.warp_mesh[0])
-        self.setup_postprocess_resources()
-        self.setup_dmx_lookup_texture()
+        self.mesh_warp.setup_geometry(rows=self.warp_mesh[1], cols=self.warp_mesh[0])
+        self.postprocess_manager.setup_postprocess_resources()
+        self.texture_manager.setup_dmx_lookup_texture()
 
         self.src_pts = np.array([[0, 0], [1, 0], [0, 1], [1, 1]], dtype=np.float32)
         self.set_corners([Point(0, 0), Point(1, 0), Point(0, 1), Point(1, 1)], "left")
@@ -286,20 +286,22 @@ class Renderer:
 
         post_start = time.perf_counter()
         if self.enable_postprocess:
-            self.draw_bloom_pass()
-            self.draw_tonemap_pass()
+            self.postprocess_manager.draw_bloom_pass()
+            self.postprocess_manager.draw_tonemap_pass()
             warp_start = time.perf_counter()
-            self.draw_output_warp(self.output_color_tex, flip_y=True)
+            self.mesh_warp.draw_output_warp(self.output_color_tex, flip_y=True)
             warp_time += time.perf_counter() - warp_start
         elif not self.single_screen:
             warp_start = time.perf_counter()
-            self.draw_output_warp(self.scene_color_tex, flip_y=True)
+            self.mesh_warp.draw_output_warp(self.scene_color_tex, flip_y=True)
             warp_time += time.perf_counter() - warp_start
         post_time = time.perf_counter() - post_start
 
         if self.show_fps_overlay:
-            self.draw_fps_overlay()
-        captured_frame = self.capture_output_frame_rgb() if capture_frame else None
+            self.overlay_manager.draw_fps_overlay()
+        captured_frame = (
+            self.overlay_manager.capture_output_frame_rgb() if capture_frame else None
+        )
 
         flip_start = time.perf_counter()
         pygame.display.flip()
@@ -379,45 +381,6 @@ class Renderer:
         if self.profile_gpu:
             glFinish()
 
-    def get_scene_shader_name(self, active_cue) -> str:
-        return self.compositor.get_scene_shader_name(active_cue)
-
-    def draw_additive_holdout_to_scene(
-        self,
-        video: VideoData,
-        alpha: float,
-        shader_parameters: dict | None,
-    ):
-        self.compositor.draw_additive_holdout_to_scene(video, alpha, shader_parameters)
-
-    def draw_texture_to_scene(
-        self,
-        video: VideoData,
-        alpha: float,
-        alpha_video: VideoData | None = None,
-        alphaMode=AlphaMode.Opaque,
-        alphaSoftness=0.0,
-        shader_parameters: dict | None = None,
-    ):
-        self.compositor.draw_texture_to_scene(
-            video,
-            alpha,
-            alpha_video,
-            alphaMode,
-            alphaSoftness,
-            shader_parameters,
-        )
-
-    def compute_content_scissor(
-        self,
-        video: VideoData,
-        shader_parameters: dict | None = None,
-    ) -> tuple[int, int, int, int] | None:
-        return self.compositor.compute_content_scissor(video, shader_parameters)
-
-    def draw_output_warp(self, texture_id: int, flip_y: bool = False):
-        self.mesh_warp.draw_output_warp(texture_id, flip_y)
-
     def set_framing(self, framing: list[FramingShutter], alpha: float):
         self.compositor.set_framing(framing, alpha)
 
@@ -430,31 +393,11 @@ class Renderer:
     def set_shader(self, shader_name):
         self.shader_manager.set_shader(shader_name)
 
-    def load_shader_source(self, path: str, quiet: bool = False) -> str | None:
-        return self.shader_manager.load_shader_source(path, quiet)
-
     def register_shader_program(self, shader_name):
         return self.shader_manager.register_shader_program(shader_name)
 
-    def get_shader_blend_mode(self, shader_source):
-        return self.shader_manager.get_shader_blend_mode(shader_source)
-
     def bind_texture(self, alpha, dimmer, video_data):
         self.texture_manager.bind_texture(alpha, dimmer, video_data)
-
-    @staticmethod
-    def create_texture(
-        width: int,
-        height: int,
-        data: np.ndarray,
-        internal_format: int,
-        external_format: int,
-        border: list[float],
-        data_type: int = GL_UNSIGNED_BYTE,
-    ):
-        return TextureManager.create_texture(
-            width, height, data, internal_format, external_format, border, data_type
-        )
 
     @staticmethod
     def release_video_textures(video_data: VideoData):
@@ -469,36 +412,14 @@ class Renderer:
     def bind_dmx_lookup_texture(self, texture_unit: int = 6):
         self.texture_manager.bind_dmx_lookup_texture(texture_unit)
 
-    @staticmethod
-    def extract_float_rgb_frame(frame):
-        return TextureManager.extract_float_rgb_frame(frame)
-
     def create_textures(self, video_data: VideoData):
         self.texture_manager.create_textures(video_data)
-
-    @staticmethod
-    def get_video_plane_size(frame, plane: int):
-        return TextureManager.get_video_plane_size(frame, plane)
 
     def update_textures(self, video_data: VideoData, frame):
         self.texture_manager.update_textures(video_data, frame)
 
     def bind_texture_layer(self, video_data, layer, texture_filter=GL_LINEAR):
         self.texture_manager.bind_texture_layer(video_data, layer, texture_filter)
-
-    @staticmethod
-    def compute_homography_manual(src, dst):
-        return MeshWarpManager.compute_homography_manual(src, dst)
-
-    @staticmethod
-    def setup_pygame():
-        return MeshWarpManager.setup_pygame()
-
-    def create_grid_mesh(self, cols=16, rows=16):
-        return self.mesh_warp.create_grid_mesh(cols, rows)
-
-    def setup_geometry(self, rows=16, cols=16):
-        return self.mesh_warp.setup_geometry(rows, cols)
 
     def update_vbo_vertex(self, screen: str, i: int, j: int, x: float, y: float):
         self.mesh_warp.update_vbo_vertex(screen, i, j, x, y)
@@ -514,33 +435,3 @@ class Renderer:
 
     def set_post_parameters(self, parameters: dict[str, float]):
         self.postprocess_manager.set_post_parameters(parameters)
-
-    def setup_postprocess_resources(self):
-        self.postprocess_manager.setup_postprocess_resources()
-
-    @staticmethod
-    def create_scene_fbo(width: int, height: int, hdr: bool = True):
-        return PostprocessManager.create_scene_fbo(width, height, hdr)
-
-    @staticmethod
-    def create_postprocess_quad():
-        return PostprocessManager.create_postprocess_quad()
-
-    @staticmethod
-    def create_bloom_mip_chain(width: int, height: int, mip_count: int):
-        return PostprocessManager.create_bloom_mip_chain(width, height, mip_count)
-
-    def draw_bloom_pass(self):
-        self.postprocess_manager.draw_bloom_pass()
-
-    def draw_tonemap_pass(self):
-        self.postprocess_manager.draw_tonemap_pass()
-
-    def capture_output_frame_rgb(self):
-        return self.overlay_manager.capture_output_frame_rgb()
-
-    def draw_fps_overlay(self):
-        self.overlay_manager.draw_fps_overlay()
-
-    def update_fps_texture(self, text: str):
-        self.overlay_manager.update_fps_texture(text)

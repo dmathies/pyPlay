@@ -21,7 +21,14 @@ class WebSocketMessageEvent:
     data: dict[str, Any]
 
 
-AppEvent: TypeAlias = CueCommandEvent | ShowUpdateEvent | WebSocketMessageEvent
+@dataclass(frozen=True)
+class DowserCommandEvent:
+    subcmd: str
+    args: tuple[Any, ...] = ()
+    reply_host: str | None = None
+
+
+AppEvent: TypeAlias = CueCommandEvent | ShowUpdateEvent | WebSocketMessageEvent | DowserCommandEvent
 
 
 class AppEventBus:

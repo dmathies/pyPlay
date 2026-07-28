@@ -19,6 +19,7 @@ This branch is the newer active version of the project and includes support for 
 - OSC remote control and feedback
 - HTTP UI for perspective, mesh warp, and framing.
 - Art-Net / DMX support
+- ESP32 serial video dowser cue support
 - Optional NDI output
 - EXR-to-`.pyp` conversion for faster still-image workflows
 
@@ -121,6 +122,24 @@ By default the current code exposes:
 `pyPlay` can render image planes that are controlled from DMX/Art-Net data, making it useful for lighting-style playback and media layers that need to respond like fixtures.
 
 Using the additive blending shaders, you can simlate DMX controlled lights in the rendered video.
+
+## Video Dowser Cue
+
+`pyPlay` includes a `DowserCue` type for controlling an ESP32-based stepper dowser over serial.
+
+- Serial ports are searched from `/dev/ttyACM0` through `/dev/ttyACM3`
+- Supported device commands: `angle`, `home`, `speed`, `accel`
+- OSC `speed` and `accel` commands each require one numeric parameter
+- Cue `angle` is expressed as percent reveal (`0..100`) and maps to device angle (`0..180`)
+- Negative cue `angle` is treated as `home`
+- Cue `home: true` also issues `home`
+
+Optional environment variables:
+
+- `PYPLAY_DOWSER_PORT` (preferred port; default `/dev/ttyACM0`)
+- `PYPLAY_DOWSER_BAUD` (default `115200`)
+- `PYPLAY_DOWSER_READ_TIMEOUT` (default `0.1`)
+- `PYPLAY_DOWSER_COMMAND_TIMEOUT` (default `2.0`)
 
 ## `.pyp` Still Images
 

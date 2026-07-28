@@ -3384,6 +3384,51 @@
       "loopMode": 0,
       "loopCount": 0,
       "remoteNode": "Video2"
+    },
+    {
+      "$type": "DowserCue",
+      "angle": 100,
+      "home": false,
+      "port": "/dev/ttyACM0",
+      "qid": 1500,
+      "name": "Dowser Open",
+      "description": "Reveal projector",
+      "trigger": 0,
+      "enabled": true,
+      "delay": "00:00:00",
+      "loopMode": 0,
+      "loopCount": 0,
+      "remoteNode": "Video2"
+    },
+    {
+      "$type": "DowserCue",
+      "angle": 0,
+      "home": false,
+      "port": "/dev/ttyACM0",
+      "qid": 1501,
+      "name": "Dowser Closed",
+      "description": "Reveal projector",
+      "trigger": 0,
+      "enabled": true,
+      "delay": "00:00:00",
+      "loopMode": 0,
+      "loopCount": 0,
+      "remoteNode": "Video2"
+    },
+    {
+      "$type": "DowserCue",
+      "angle": 0,
+      "home": true,
+      "port": "/dev/ttyACM0",
+      "qid": 1502,
+      "name": "Dowser Home",
+      "description": "Reveal projector",
+      "trigger": 0,
+      "enabled": true,
+      "delay": "00:00:00",
+      "loopMode": 0,
+      "loopCount": 0,
+      "remoteNode": "Video2"
     }
   ]
 }

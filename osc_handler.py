@@ -7,7 +7,7 @@ from pythonosc.osc_server import BlockingOSCUDPServer
 from pythonosc import udp_client
 
 from active_cue import ActiveCue, CueStatus
-from app_event_bus import AppEventBus, CueCommandEvent, ShowUpdateEvent
+from app_event_bus import AppEventBus, CueCommandEvent, DowserCommandEvent, ShowUpdateEvent
 import utils
 from qplayer_config import LoopMode
 from utils import get_ip
@@ -56,15 +56,28 @@ class OSCHandler:
         LOGGER.info("OSC Message Received: %s, %s", address, args)
 
     def qplayer_handler(self, client_address: list, address: str, *args):
+        LOGGER.info("OSC Message Received: %s, %s, myname=%s", address, args, self.name)
+
         if len(args) > 0:
             if args[0] == self.name:
                 # For me
                 address_parts = address.split("/")
                 if len(address_parts) >= 3:
                     command = address_parts[3]
+                    LOGGER.info("OSC command received: %s, %s, myname=%s", command, args, self.name)
+
                     if command in ("go", "pause", "unpause", "stop", "preload"):
                         args = args[1:]
                         self.event_bus.publish(CueCommandEvent(command=command, args=tuple(args)))
+                    elif command == "dowser":
+                        LOGGER.info("OSC dowser message received: %s, %s", address, args)
+                        subcmd = str(args[1]).lower() if len(args) > 1 else ""
+                        subcmd_args = tuple(args[2:])
+                        self.event_bus.publish(DowserCommandEvent(
+                            subcmd=subcmd,
+                            args=subcmd_args,
+                            reply_host=client_address[0] if client_address else None,
+                        ))
                     elif command == "ping":
                         # Don't broadcast the pong
                         reply = udp_client.SimpleUDPClient(

@@ -21,7 +21,7 @@ class OSCTester:
         ip="127.0.0.1",
         rx_port=8000,
         tx_port=9000,
-        name="Video1",
+        name="Video2",
         monitor: bool = False,
         raw: bool = False,
     ):

@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
 from active_cue import ActiveCue
-from qplayer_config import LoopMode, ShaderParams, VideoCue
+from qplayer_config import DowserCue, LoopMode, ShaderParams, VideoCue
 
 if TYPE_CHECKING:
     from cue_engine import CueEngine
@@ -45,6 +45,8 @@ class CueRuntimeManager:
                     print_dmx_debug,
                     should_trace_dmx,
                 )
+            elif isinstance(active_cue.cue, DowserCue):
+                self._update_dowser_cue(active_cue)
 
         if print_dmx_debug:
             cue_engine._last_dmx_debug_time = now
@@ -315,3 +317,46 @@ class CueRuntimeManager:
             )
         if should_trace_dmx and self.cue_engine._should_trace_dmx_target(active_cue):
             self.cue_engine._print_dmx_trace(active_cue, dmx_color, dmx_layer_alpha)
+
+    def _update_dowser_cue(self, active_cue: ActiveCue) -> None:
+        if active_cue.complete:
+            return
+
+        if getattr(active_cue, "_dowser_command_sent", False):
+            return
+
+        cue = active_cue.cue
+        if cue.port:
+            self.cue_engine.dowser.set_port(cue.port)
+
+        should_home = bool(cue.home)
+        if cue.angle is not None and cue.angle < 0:
+            should_home = True
+
+        if should_home:
+            result = self.cue_engine.dowser.send_home()
+            if result.ok:
+                LOGGER.info("[DowserCue] qid=%s home success: %s", active_cue.qid, result.response)
+            else:
+                LOGGER.warning("[DowserCue] qid=%s home failed: %s", active_cue.qid, result.response)
+        else:
+            angle_percent = 0.0 if cue.angle is None else float(cue.angle)
+            result = self.cue_engine.dowser.send_angle_percent(angle_percent)
+            if result.ok:
+                LOGGER.info(
+                    "[DowserCue] qid=%s angle_percent=%.2f success: %s",
+                    active_cue.qid,
+                    angle_percent,
+                    result.response,
+                )
+            else:
+                LOGGER.warning(
+                    "[DowserCue] qid=%s angle_percent=%.2f failed: %s",
+                    active_cue.qid,
+                    angle_percent,
+                    result.response,
+                )
+
+        active_cue._dowser_command_sent = True
+        active_cue.alpha = 1.0
+        active_cue.complete = True

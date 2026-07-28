@@ -1,8 +1,13 @@
 from __future__ import annotations
 
+import logging
+import math
+import threading
 from dataclasses import asdict
 
-from app_event_bus import CueCommandEvent, ShowUpdateEvent, WebSocketMessageEvent
+from app_event_bus import CueCommandEvent, DowserCommandEvent, ShowUpdateEvent, WebSocketMessageEvent
+
+LOGGER = logging.getLogger(__name__)
 from cue_commands import dispatch_cue_command
 from mesh_store import (
     apply_mesh_state,
@@ -22,6 +27,7 @@ class PlaybackEventRouter:
         self.cue_engine = cue_engine
         self.renderer = renderer
         self.ws_handler = ws_handler
+        self.osc_handler = None  # set after service_manager.start()
 
     def handle(self, event) -> None:
         if isinstance(event, CueCommandEvent):
@@ -32,6 +38,10 @@ class PlaybackEventRouter:
             self._handle_show_update(event)
             return
 
+        if isinstance(event, DowserCommandEvent):
+            self._handle_dowser_command(event)
+            return
+
         if isinstance(event, WebSocketMessageEvent):
             self._handle_ws_message(event.data)
 
@@ -40,6 +50,79 @@ class PlaybackEventRouter:
             dispatch_cue_command(self.cue_engine, event.command, event.args)
         except Exception as exc:
             print(f"[OSC] Failed to dispatch command '{event.command}': {exc}")
+
+    def _handle_dowser_command(self, event: DowserCommandEvent) -> None:
+        threading.Thread(
+            target=self._execute_dowser_command,
+            args=(event,),
+            daemon=True,
+        ).start()
+
+    def _execute_dowser_command(self, event: DowserCommandEvent) -> None:
+        try:
+            dowser = self.cue_engine.dowser
+            subcmd = event.subcmd.lower()
+
+            if subcmd == "angle":
+                try:
+                    pct = float(event.args[0]) if event.args else 0.0
+                except (TypeError, ValueError):
+                    pct = 0.0
+                result = dowser.send_angle_percent(pct)
+            elif subcmd == "home":
+                result = dowser.send_home()
+            elif subcmd in ("speed", "accel"):
+                if len(event.args) != 1:
+                    LOGGER.warning(
+                        "[Dowser OSC] '%s' requires exactly one numeric parameter",
+                        subcmd,
+                    )
+                    return
+                try:
+                    value = float(event.args[0])
+                except (TypeError, ValueError):
+                    LOGGER.warning(
+                        "[Dowser OSC] Invalid numeric parameter for '%s': %r",
+                        subcmd,
+                        event.args[0],
+                    )
+                    return
+                if not math.isfinite(value):
+                    LOGGER.warning(
+                        "[Dowser OSC] Non-finite numeric parameter for '%s': %r",
+                        subcmd,
+                        event.args[0],
+                    )
+                    return
+                result = dowser.send_numeric_command(subcmd, value)
+            elif subcmd in ("status", "reboot", "help"):
+                result = dowser.send_raw_command(subcmd)
+            else:
+                LOGGER.warning("[Dowser OSC] Unknown subcmd '%s'", subcmd)
+                return
+
+            LOGGER.info(
+                "[Dowser OSC] subcmd=%s ok=%s response=%s",
+                subcmd, result.ok, result.response or "(none)",
+            )
+
+            osc_handler = self.osc_handler
+            if osc_handler is None:
+                return
+            try:
+                from pythonosc import udp_client as _udp_client
+                if event.reply_host:
+                    reply = _udp_client.SimpleUDPClient(event.reply_host, osc_handler.tx_port)
+                else:
+                    reply = osc_handler.client
+                reply.send_message(
+                    "/qplayer/remote/fb/dowser",
+                    [osc_handler.name, subcmd, int(result.ok), result.response or ""],
+                )
+            except Exception as exc:
+                LOGGER.warning("[Dowser OSC] Failed to send feedback: %s", exc)
+        except Exception as exc:
+            LOGGER.exception("[Dowser OSC] Unexpected command handler failure: %s", exc)
 
     def _handle_show_update(self, event: ShowUpdateEvent) -> None:
         try:

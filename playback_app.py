@@ -80,6 +80,8 @@ class PyPlayApplication:
 
             self._load_background_media()
             self.service_manager.start(self.cue_engine)
+            if self.service_manager.osc_handler is not None:
+                self.event_router.osc_handler = self.service_manager.osc_handler
             self._restore_mesh_state()
 
             self.running = True
@@ -103,6 +105,8 @@ class PyPlayApplication:
         except Exception as exc:
             LOGGER.exception("[Runtime] Unhandled error: %s", exc)
         finally:
+            if self.cue_engine is not None:
+                self.cue_engine.close()
             if self.ndi_output is not None:
                 self.ndi_output.close()
             pygame.quit()

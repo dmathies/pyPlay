@@ -29,8 +29,10 @@ from cue_shader_params import (
     shader_params_to_dict as shader_params_list_to_dict,
     smooth_step as shader_smooth_step,
 )
+from dowser_controller import VideoDowserController
 from qplayer_config import (
     CueUnion,
+    DowserCue,
     FadeType,
     LoopMode,
     ShaderParam,
@@ -84,6 +86,7 @@ class CueEngine:
         )
         self.base_path = base_path
         self.profile_enabled = profile_enabled
+        self.dowser = VideoDowserController.from_environment()
         self.activation = CueActivationManager(self)
         self.runtime = CueRuntimeManager(self)
 
@@ -163,6 +166,8 @@ class CueEngine:
             elif isinstance(cue, VideoFraming):
                 active_cue.media_fadeIn = cue.fadeIn
                 active_cue.media_fadeType = cue.fadeType
+            elif isinstance(cue, DowserCue):
+                active_cue.media_fadeIn = 0.0
 
     def register_callback(self, callback):
         self.callback = callback
@@ -274,6 +279,9 @@ class CueEngine:
 
     def tick(self) -> None:
         self.runtime.tick()
+
+    def close(self) -> None:
+        self.dowser.close()
 
     def get_status(self):
         status = {
