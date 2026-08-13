@@ -1,7 +1,7 @@
 import json
 import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from typing import List, Optional, Dict, Any, Union
 from datetime import datetime, timedelta
 from enum import Enum
@@ -26,6 +26,7 @@ class CueType(StrEnum):
     StopCue = "StopCue"
     VolumeCue = "VolumeCue"
     VideoCue = "VideoCue"
+    PyVideoCue = "PyVideoCue"
     VideoFramingCue = "VideoFramingCue"
     ShaderParamsCue = "ShaderParamsCue"
     DowserCue = "DowserCue"
@@ -458,7 +459,7 @@ def parse_cue(data: Dict[str, Any]) -> CueUnion:
             volume=data.get("volume", 1.0),
             fadeType=parse_enum(FadeType, data.get("fadeType")),
         )
-    elif cue_type == CueType.VideoCue:
+    elif cue_type in (CueType.VideoCue, CueType.PyVideoCue):
         playback_duration = None
         if "playbackDuration" in data and data.get("playbackDuration") not in (None, ""):
             playback_duration = parse_timecode(data.get("playbackDuration", "00:00:00.00"))
@@ -537,7 +538,14 @@ def parse_cue(data: Dict[str, Any]) -> CueUnion:
 
 def parse_qproj_data(data: dict[str, Any]) -> QProjConfig:
     cues = [parse_cue(c) for c in data["cues"]]
-    show_metadata = ShowMetadata(**data["showSettings"])
+    valid_show_metadata_fields = {field.name for field in fields(ShowMetadata)}
+    show_metadata = ShowMetadata(
+        **{
+            key: value
+            for key, value in data.get("showSettings", {}).items()
+            if key in valid_show_metadata_fields
+        }
+    )
     return QProjConfig(
         fileFormatVersion=data["fileFormatVersion"],
         showSettings=show_metadata,

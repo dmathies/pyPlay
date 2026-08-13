@@ -1,14 +1,23 @@
 {
-  "fileFormatVersion": 6,
+  "fileFormatVersion": 8,
   "showSettings": {
     "title": "Test Layer Stack",
     "description": "5 simultaneous light layers for pyPlay testing",
     "author": "Codex",
     "date": "2026-03-02T00:00:00+01:00",
     "audioLatency": 100,
-    "audioOutputDriver": 0,
-    "audioOutputDevice": "0: Realtek HD Audio 2nd output (Re (2 channels) (Wave)",
-    "oscNIC": "192.168.0.69",
+    "exclusiveMode": false,
+    "channelOffset": 0,
+    "audioOutputDriver": 2,
+    "audioOutputDevice": "Speakers (Realtek(R) Audio) Realtek(R) Audio (WASAPI)",
+    "limiter": {
+      "enabled": false,
+      "inputGain": 0,
+      "threshold": -0.2,
+      "attack": 0,
+      "release": 50
+    },
+    "oscNIC": "192.168.0.32",
     "oscRXPort": 8000,
     "oscTXPort": 9000,
     "enableRemoteControl": true,
@@ -18,21 +27,10 @@
     "remoteNodes": [
       {
         "name": "Video2",
-        "address": "192.168.0.69"
-      },
-      {
-        "name": "QPlayertttt",
-        "address": "192.168.0.110"
-      },
-      {
-        "name": "QPlayer",
-        "address": "192.168.0.110"
-      },
-      {
-        "name": "",
-        "address": "192.168.0.110"
+        "address": "192.168.0.13"
       }
     ],
+    "enableMSC": false,
     "mscRXPort": 6004,
     "mscTXPort": 6004,
     "mscRXDevice": 112,
@@ -76,7 +74,112 @@
   ],
   "cues": [
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
+      "path": "Media/dictator.mp4",
+      "shader": "default",
+      "zIndex": 0,
+      "alphaPath": null,
+      "alphaMode": 0,
+      "startTime": "00:00:00",
+      "duration": "00:00:00",
+      "stompsOthers": false,
+      "dimmer": 1,
+      "volume": 1,
+      "fadeIn": 1,
+      "fadeOut": 1,
+      "fadeType": 1,
+      "brightness": 1,
+      "contrast": 1,
+      "gamma": 1,
+      "scale": 1,
+      "rotation": 0,
+      "offset": {
+        "X": 0,
+        "Y": 0
+      },
+      "shaderParameters": [],
+      "dmxAddress": 0,
+      "qid": 1,
+      "parent": null,
+      "colour": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 1
+      },
+      "name": "dictator",
+      "description": "",
+      "trigger": 0,
+      "enabled": true,
+      "delay": "00:00:00",
+      "loopMode": 0,
+      "loopCount": 1,
+      "remoteNode": "Video2"
+    },
+    {
+      "$type": "SoundCue",
+      "path": "D:\\Derek\\GAOS\\Chaplin\\dictator.mp3",
+      "startTime": "00:00:00",
+      "duration": "00:00:00",
+      "volume": 0,
+      "pan": 0,
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "fadeType": 1,
+      "eq": {
+        "enabled": false,
+        "band1": {
+          "freq": 200,
+          "gain": 0,
+          "q": 0.7,
+          "shape": 2
+        },
+        "band2": {
+          "freq": 500,
+          "gain": 0,
+          "q": 0.7,
+          "shape": 0
+        },
+        "band3": {
+          "freq": 2500,
+          "gain": 0,
+          "q": 0.7,
+          "shape": 0
+        },
+        "band4": {
+          "freq": 8000,
+          "gain": 0,
+          "q": 0.7,
+          "shape": 1
+        },
+        "hpf": {
+          "frequency": 0,
+          "order": 0
+        },
+        "lpf": {
+          "frequency": 0,
+          "order": 0
+        }
+      },
+      "qid": 2,
+      "parent": null,
+      "colour": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 1
+      },
+      "name": "dictator",
+      "description": "",
+      "trigger": 1,
+      "enabled": true,
+      "delay": "00:00:00",
+      "loopMode": 0,
+      "loopCount": 1,
+      "remoteNode": ""
+    },
+    {
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.0000.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -99,12 +202,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 1,
-      "qid": -10001.1,
+      "qid": 10001.1,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -121,8 +222,8 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
-      "path": "Media/Factory/FactoryLevelSequence.0200.pyp",
+      "$type": "PyVideoCue",
+      "path": "Media/dictator.mp4",
       "shader": "default_additive",
       "zIndex": 1,
       "alphaPath": "",
@@ -144,12 +245,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 5,
       "qid": 1002,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -158,7 +257,7 @@
       },
       "name": "Outside Light",
       "description": "",
-      "trigger": 2,
+      "trigger": 0,
       "enabled": true,
       "delay": "00:00:00",
       "loopMode": 0,
@@ -166,7 +265,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.0400.pyp",
       "shader": "default_additive",
       "zIndex": 1,
@@ -189,12 +288,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 9,
       "qid": 1002.1,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -203,7 +300,7 @@
       },
       "name": "Top Left",
       "description": "",
-      "trigger": 1,
+      "trigger": 0,
       "enabled": true,
       "delay": "00:00:00",
       "loopMode": 0,
@@ -211,7 +308,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.0600.pyp",
       "shader": "default_additive",
       "zIndex": 2,
@@ -234,12 +331,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 13,
       "qid": 1003,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -248,7 +343,7 @@
       },
       "name": "Top Right",
       "description": "",
-      "trigger": 1,
+      "trigger": 0,
       "enabled": true,
       "delay": "00:00:00",
       "loopMode": 0,
@@ -256,7 +351,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.0800.pyp",
       "shader": "default_additive",
       "zIndex": 3,
@@ -279,12 +374,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 17,
       "qid": 1004,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -293,7 +386,7 @@
       },
       "name": "Lower Mid",
       "description": "",
-      "trigger": 1,
+      "trigger": 0,
       "enabled": true,
       "delay": "00:00:00",
       "loopMode": 0,
@@ -301,7 +394,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.1000.pyp",
       "shader": "default_additive",
       "zIndex": 4,
@@ -324,12 +417,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 21,
       "qid": 1005,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -338,7 +429,7 @@
       },
       "name": "Top Mid",
       "description": "",
-      "trigger": 1,
+      "trigger": 0,
       "enabled": true,
       "delay": "00:00:00",
       "loopMode": 0,
@@ -346,7 +437,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Black.png",
       "shader": "default",
       "zIndex": 100,
@@ -369,12 +460,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:03",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1006,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -392,13 +481,12 @@
     },
     {
       "$type": "StopCue",
-      "stopQids": [
-        1006
-      ],
+      "stopQid": "",
       "stopMode": 0,
       "fadeOutTime": 0,
       "fadeType": 1,
       "qid": 1007,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -412,10 +500,10 @@
       "delay": "00:00:00",
       "loopMode": 0,
       "loopCount": 1,
-      "remoteNode": ""
+      "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Office.png",
       "shader": "default_additive_holdout",
       "zIndex": 15,
@@ -438,12 +526,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": -0.02,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1007.1,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -461,13 +547,12 @@
     },
     {
       "$type": "StopCue",
-      "stopQids": [
-        1007.1
-      ],
+      "stopQid": "",
       "stopMode": 1,
       "fadeOutTime": 1,
       "fadeType": 1,
       "qid": 1008,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -486,7 +571,6 @@
     {
       "$type": "ShaderParamsCue",
       "targetQid": "",
-      "target": 1007,
       "shaderParameters": [
         {
           "name": "layerAlpha",
@@ -497,6 +581,7 @@
       "fadeType": 0,
       "postProcessing": false,
       "qid": 1100,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -515,7 +600,6 @@
     {
       "$type": "ShaderParamsCue",
       "targetQid": "",
-      "target": 0,
       "shaderParameters": [
         {
           "name": "bloomThreshold",
@@ -534,6 +618,7 @@
       "fadeType": 1,
       "postProcessing": true,
       "qid": 1100.1,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -550,7 +635,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/White.png",
       "shader": "default_additive_dmx_group",
       "zIndex": 100,
@@ -573,12 +658,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1102,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -595,7 +678,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Milan/MilanBgMaskS.png",
       "shader": "default_multiply",
       "zIndex": 10,
@@ -618,12 +701,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:03:00",
-      "xPos": 0,
-      "yPos": -0.15,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1102.1,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -640,7 +721,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Milan/MilanBg.png",
       "shader": "default_additive_dmx_group",
       "zIndex": 4,
@@ -663,9 +744,6 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [
         {
           "name": "tungstenStart",
@@ -678,6 +756,7 @@
       ],
       "dmxAddress": 0,
       "qid": 1103,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -696,7 +775,6 @@
     {
       "$type": "ShaderParamsCue",
       "targetQid": "",
-      "target": 1102.1,
       "shaderParameters": [
         {
           "name": "ypos",
@@ -711,6 +789,7 @@
       "fadeType": 1,
       "postProcessing": false,
       "qid": 1103.2,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -727,7 +806,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Milan/MilanLights G.mp4",
       "shader": "default_additive",
       "zIndex": 15,
@@ -750,12 +829,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1104,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -772,7 +849,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/White.png",
       "shader": "default_additive",
       "zIndex": 101,
@@ -795,9 +872,6 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:10",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [
         {
           "name": "alphaSoftness",
@@ -806,6 +880,7 @@
       ],
       "dmxAddress": 0,
       "qid": 1105,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -822,7 +897,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.0150.exr",
       "shader": "default_additive",
       "zIndex": 0,
@@ -845,12 +920,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1200,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -867,7 +940,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.0350.exr",
       "shader": "default_additive",
       "zIndex": 0,
@@ -890,12 +963,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1201,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -912,7 +983,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.0550.exr",
       "shader": "default_additive",
       "zIndex": 0,
@@ -935,12 +1006,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1202,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -957,7 +1026,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.0750.exr",
       "shader": "default_additive",
       "zIndex": 0,
@@ -980,12 +1049,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1203,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1002,7 +1069,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.0950.exr",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1025,12 +1092,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1204,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1047,7 +1112,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.1150.exr",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1070,12 +1135,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1205,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1092,7 +1155,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.1350.exr",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1115,12 +1178,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1205.1,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1137,7 +1198,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.1550.exr",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1160,12 +1221,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1206,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1182,7 +1241,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.1750.exr",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1205,12 +1264,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1207,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1227,7 +1284,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.0150.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1250,12 +1307,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1208,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1272,7 +1327,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.0350.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1295,12 +1350,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1209,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1317,7 +1370,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.0550.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1340,12 +1393,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1210,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1362,7 +1413,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.0750.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1385,12 +1436,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1211,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1407,7 +1456,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.0950.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1430,12 +1479,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1212,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1452,7 +1499,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.1150.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1475,12 +1522,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1213,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1497,7 +1542,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.1550.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1520,12 +1565,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1213.1,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1542,7 +1585,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.1350.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1565,12 +1608,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1214,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1587,7 +1628,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.1750.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1610,12 +1651,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1220,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1632,7 +1671,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.0150.png",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1655,12 +1694,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1308,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1677,7 +1714,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.0350.png",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1700,12 +1737,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1309,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1722,7 +1757,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.0550.png",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1745,12 +1780,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1311,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1767,7 +1800,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.0750.png",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1790,12 +1823,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1312,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1812,7 +1843,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.0950.png",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1835,12 +1866,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1313,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1857,7 +1886,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.1150.png",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1880,12 +1909,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1314,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1902,7 +1929,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.1350.png",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1925,12 +1952,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1315,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1947,7 +1972,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.1550.png",
       "shader": "default_additive",
       "zIndex": 0,
@@ -1970,12 +1995,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1316,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -1992,7 +2015,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Pub/Warm/LS_LightStills_Auto.1750.png",
       "shader": "default_additive",
       "zIndex": 0,
@@ -2015,12 +2038,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1320,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2037,7 +2058,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.0000.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -2060,12 +2081,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1320.001,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2082,7 +2101,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.0200.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -2105,12 +2124,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1312.001,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2127,7 +2144,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.0400.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -2150,12 +2167,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1313,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2172,7 +2187,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.0600.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -2195,12 +2210,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1314,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2217,7 +2230,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.0800.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -2240,12 +2253,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1315,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2262,7 +2273,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.1000.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -2285,12 +2296,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1316,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2307,7 +2316,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.1200.pyp",
       "shader": "default_additive_holdout",
       "zIndex": 0,
@@ -2330,12 +2339,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1317,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2352,7 +2359,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.1300.pyp",
       "shader": "default_additive_holdout",
       "zIndex": 0,
@@ -2375,12 +2382,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1318,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2397,7 +2402,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.1400.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -2420,12 +2425,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1320,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2442,7 +2445,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.1600.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -2465,12 +2468,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1325,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2487,7 +2488,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.2000.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -2510,12 +2511,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1326,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2532,7 +2531,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.2200.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -2555,12 +2554,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1327,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2577,7 +2574,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Factory/FactoryLevelSequence.2400.pyp",
       "shader": "default_additive",
       "zIndex": 0,
@@ -2600,12 +2597,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1328,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2622,7 +2617,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/LolaLevelSequence.b.0200.pyp",
       "shader": "default_additive_dmx_group",
       "zIndex": 0,
@@ -2645,12 +2640,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1400,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2667,7 +2660,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/Angels.mp4",
       "shader": "default_additive",
       "zIndex": 100,
@@ -2690,9 +2683,6 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:27.4000000",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [
         {
           "name": "",
@@ -2701,6 +2691,7 @@
       ],
       "dmxAddress": 0,
       "qid": 1400.1,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2718,13 +2709,12 @@
     },
     {
       "$type": "StopCue",
-      "stopQids": [
-        1400.1
-      ],
+      "stopQid": "",
       "stopMode": 0,
       "fadeOutTime": 1,
       "fadeType": 1,
       "qid": 1400.2,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2741,7 +2731,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/LolaLevelSequence.b.0450.pyp",
       "shader": "default_additive",
       "zIndex": 10,
@@ -2764,12 +2754,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1401,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2786,7 +2774,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/LolaLevelSequence.b.0650.pyp",
       "shader": "default_additive",
       "zIndex": 10,
@@ -2809,12 +2797,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1402,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2831,7 +2817,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/LolaLevelSequence.b.0850.pyp",
       "shader": "default_additive",
       "zIndex": 10,
@@ -2854,12 +2840,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1403,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2876,7 +2860,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/LolaLevelSequence.b.1050.pyp",
       "shader": "default_additive",
       "zIndex": 10,
@@ -2899,12 +2883,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1404,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2921,7 +2903,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/LolaLevelSequence.b.1250.pyp",
       "shader": "default_additive",
       "zIndex": 10,
@@ -2944,12 +2926,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1405,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -2966,7 +2946,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/LolaLevelSequence.b.1650.pyp",
       "shader": "default_additive",
       "zIndex": 10,
@@ -2989,12 +2969,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1406,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -3011,7 +2989,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/LolaLevelSequence.b.1800.pyp",
       "shader": "default_additive",
       "zIndex": 10,
@@ -3034,12 +3012,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1407,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -3056,7 +3032,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/LolaLevelSequence.b.2000.pyp",
       "shader": "default_additive",
       "zIndex": 10,
@@ -3079,12 +3055,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1408,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -3101,7 +3075,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/LolaLevelSequence.b.2400.pyp",
       "shader": "default_additive",
       "zIndex": 10,
@@ -3124,12 +3098,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1409,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -3146,7 +3118,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/LolaLevelSequence.b.2600.pyp",
       "shader": "default_additive",
       "zIndex": 10,
@@ -3169,12 +3141,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1410,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -3191,7 +3161,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/LolaLevelSequence.b.2800.pyp",
       "shader": "default_additive",
       "zIndex": 10,
@@ -3214,12 +3184,10 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [],
       "dmxAddress": 0,
       "qid": 1411,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -3236,7 +3204,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/LolaLevelSequence.b.3000.pyp",
       "shader": "default_additive",
       "zIndex": 10,
@@ -3259,9 +3227,6 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [
         {
           "name": "",
@@ -3270,6 +3235,7 @@
       ],
       "dmxAddress": 0,
       "qid": 1412,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -3286,7 +3252,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/LolaLevelSequence.b.3400.pyp",
       "shader": "default_additive",
       "zIndex": 10,
@@ -3309,9 +3275,6 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [
         {
           "name": "",
@@ -3320,6 +3283,7 @@
       ],
       "dmxAddress": 0,
       "qid": 1413,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -3336,7 +3300,7 @@
       "remoteNode": "Video2"
     },
     {
-      "$type": "VideoCue",
+      "$type": "PyVideoCue",
       "path": "Media/Blue_Angel/LolaLevelSequence.b.3400.pyp",
       "shader": "default_additive",
       "zIndex": 10,
@@ -3359,9 +3323,6 @@
         "X": 0,
         "Y": 0
       },
-      "playbackDuration": "00:00:00",
-      "xPos": 0,
-      "yPos": 0,
       "shaderParameters": [
         {
           "name": "",
@@ -3370,6 +3331,7 @@
       ],
       "dmxAddress": 0,
       "qid": 1414,
+      "parent": null,
       "colour": {
         "r": 0,
         "g": 0,
@@ -3378,51 +3340,6 @@
       },
       "name": "Lola 16",
       "description": "",
-      "trigger": 0,
-      "enabled": true,
-      "delay": "00:00:00",
-      "loopMode": 0,
-      "loopCount": 0,
-      "remoteNode": "Video2"
-    },
-    {
-      "$type": "DowserCue",
-      "angle": 100,
-      "home": false,
-      "port": "/dev/ttyACM0",
-      "qid": 1500,
-      "name": "Dowser Open",
-      "description": "Reveal projector",
-      "trigger": 0,
-      "enabled": true,
-      "delay": "00:00:00",
-      "loopMode": 0,
-      "loopCount": 0,
-      "remoteNode": "Video2"
-    },
-    {
-      "$type": "DowserCue",
-      "angle": 0,
-      "home": false,
-      "port": "/dev/ttyACM0",
-      "qid": 1501,
-      "name": "Dowser Closed",
-      "description": "Reveal projector",
-      "trigger": 0,
-      "enabled": true,
-      "delay": "00:00:00",
-      "loopMode": 0,
-      "loopCount": 0,
-      "remoteNode": "Video2"
-    },
-    {
-      "$type": "DowserCue",
-      "angle": 0,
-      "home": true,
-      "port": "/dev/ttyACM0",
-      "qid": 1502,
-      "name": "Dowser Home",
-      "description": "Reveal projector",
       "trigger": 0,
       "enabled": true,
       "delay": "00:00:00",

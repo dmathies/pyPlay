@@ -140,7 +140,7 @@ class Renderer:
         self.profile_cues = os.environ.get("PYPLAY_PROFILE_CUES", "0") in ("1", "true", "True")
         self.profile_gpu = os.environ.get("PYPLAY_PROFILE_GPU", "0") in ("1", "true", "True")
         self.ndi_debug = os.environ.get("PYPLAY_NDI_DEBUG", "0") in ("1", "true", "True")
-        self.max_fps = max(0, int(os.environ.get("PYPLAY_MAX_FPS", "60")))
+        self.max_fps = max(0, int(os.environ.get("PYPLAY_MAX_FPS", "24")))
         self._last_ndi_capture_debug = 0.0
         self.identity_homography = np.eye(3, dtype=np.float32).flatten()
         self.show_mesh_grid = False
@@ -307,8 +307,7 @@ class Renderer:
         pygame.display.flip()
         flip_time = time.perf_counter() - flip_start
 
-        if self.max_fps > 0:
-            self.clock.tick(self.max_fps)
+        self._limit_frame_rate(frame_start)
 
         frame_end = time.perf_counter()
         frame_time = frame_end - frame_start
@@ -358,6 +357,25 @@ class Renderer:
                 print(f"[RenderProfile:Cues] {slow_text}")
             self._last_profile_print = frame_end
         return captured_frame
+
+    def _limit_frame_rate(self, frame_start: float) -> None:
+        """Keep render iterations from advancing video faster than max_fps."""
+        if self.max_fps > 0:
+            deadline = frame_start + (1.0 / self.max_fps)
+
+            # pygame.time.Clock.tick() delays in whole milliseconds.  At 24 fps
+            # that quantizes the 41.666 ms frame period and can run measurably
+            # fast.  Sleep most of the interval, then use perf_counter for the
+            # final millisecond so a frame is never intentionally released early.
+            while True:
+                remaining = deadline - time.perf_counter()
+                if remaining <= 0.0:
+                    break
+                if remaining > 0.001:
+                    time.sleep(remaining - 0.001)
+
+        # Preserve pygame Clock timing for shader code that reads get_time().
+        self.clock.tick()
 
     @staticmethod
     def smooth_step(alpha):

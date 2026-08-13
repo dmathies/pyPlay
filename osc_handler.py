@@ -56,7 +56,7 @@ class OSCHandler:
         LOGGER.info("OSC Message Received: %s, %s", address, args)
 
     def qplayer_handler(self, client_address: list, address: str, *args):
-        LOGGER.info("OSC Message Received: %s, %s, myname=%s", address, args, self.name)
+        # LOGGER.info("OSC Message Received: %s, %s, myname=%s", address, args, self.name)
 
         if len(args) > 0:
             if args[0] == self.name:
